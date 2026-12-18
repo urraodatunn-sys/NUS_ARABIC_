@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NUS ARABIC CENTER - Modern 3D Islamic Arabic Learning</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js untuk Latar Belakang Pemandangan Alam & Ornamen Geometris Islami 3D -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Amiri (Tipografi Arab Berharakat Jelas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+      --font-arab: 'Amiri', serif;
+      --sidebar-width: 272px;
+    }
+    body {
+      font-family: var(--font-sans);
+      margin: 0;
+      overflow-x: hidden;
+      background: radial-gradient(circle at top right, #064e3b 0%, #022c22 55%, #011c16 100%);
+      color: #1e293b;
+    }
+    .font-arab {
+      font-family: var(--font-arab);
+      direction: rtl;
+      line-height: 2.25;
+    }
+    #nature-3d-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    /* Pola Ornamen Islami Arabesque Halus */
+    .islamic-pattern {
+      background-image: radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px),
+                        radial-gradient(rgba(16, 185, 129, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 18px 40px -15px rgba(2, 44, 34, 0.28);
+    }
+    .glass-emerald-dark {
+      background: rgba(2, 44, 34, 0.88);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.45);
+    }
+    .glass-sidebar {
+      background: linear-gradient(180deg, rgba(2, 44, 34, 0.98) 0%, rgba(4, 62, 47, 0.97) 55%, rgba(2, 44, 34, 0.99) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-right: 1px solid rgba(251, 191, 36, 0.28);
+      box-shadow: 6px 0 32px -12px rgba(0, 0, 0, 0.45);
+    }
+    /* Layout LMS Modern: Sidebar Fixed di Kiri & Main Content di Kanan */
+    #lms-sidebar {
+      width: var(--sidebar-width);
+      height: 100vh;
+      height: 100dvh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 40;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #lms-sidebar.open {
+      transform: translateX(0);
+    }
+    #lms-main {
+      width: 100%;
+      min-height: 100vh;
+      margin-left: 0;
+      transition: margin-left 0.28s ease;
+    }
+    @media (min-width: 1024px) {
+      #lms-sidebar {
+        transform: translateX(0) !important;
+      }
+      #lms-main {
+        margin-left: var(--sidebar-width);
+        width: calc(100% - var(--sidebar-width));
+      }
+      #sidebar-backdrop {
+        display: none !important;
+      }
+    }
+    .nav-btn {
+      position: relative;
+      text-align: left;
+    }
+    .nav-btn.bg-emerald-600 {
+      background: linear-gradient(90deg, #059669 0%, #0d9488 100%);
+      box-shadow: 0 6px 16px -6px rgba(16, 185, 129, 0.6);
+      border-left: 3px solid #fbbf24;
+    }
+    .card-3d {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+    .card-3d:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 32px -10px rgba(6, 95, 70, 0.24);
+    }
+    .gold-ring {
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 10px 25px -5px rgba(245, 158, 11, 0.25);
+    }
+    .book-spine {
+      box-shadow: inset 6px 0 12px rgba(0,0,0,0.25), 0 12px 24px -8px rgba(0,0,0,0.3);
+      transition: transform 0.3s ease;
+    }
+    .book-spine:hover {
+      transform: perspective(600px) rotateY(-8deg) translateY(-4px);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+    /* Scrollbar halus & mandiri */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(2, 44, 34, 0.06); }
+    ::-webkit-scrollbar-thumb { background: #059669; border-radius: 99px; }
+    #lms-sidebar .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    #lms-sidebar .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+    #lms-sidebar .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.35); border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- ======================================================================= -->
+  <!-- KANVAS LATAR BELAKANG 3D ISLAMIC & NATURE EXPERIENCE (THREE.JS)         -->
+  <!-- ======================================================================= -->
+  <canvas id="nature-3d-canvas"></canvas>
+
+  <!-- Container Notifikasi Toast Non-Blocking -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ======================================================================= -->
+  <!-- BAGIAN 1: REDESAIN HALAMAN LOGIN MODERN 3D ISLAMIC EDUCATION            -->
+  <!-- ======================================================================= -->
+  <div id="login-screen" class="relative z-10 min-h-screen flex items-center justify-center p-4 md:p-8 islamic-pattern">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-[2rem] overflow-hidden shadow-2xl border border-amber-400/30">
+
+      <!-- Panel Kiri: Identitas Visual 3D Pendidikan Islam & Bahasa Arab -->
+      <div class="lg:col-span-6 glass-emerald-dark text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute -top-20 -left-20 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-20 -right-20 w-64 h-64 bg-amber-400/20 rounded-full blur-3xl"></div>
+
+        <div class="relative z-10">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 text-emerald-950 flex items-center justify-center text-2xl font-black shadow-lg">
+              🕌
+            </div>
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-amber-300">Madrasah Tsanawiyah</span>
+              <h2 class="text-lg font-extrabold tracking-tight text-white">NUS ARABIC CENTER</h2>
+            </div>
+          </div>
+
+          <div class="mt-8 p-6 rounded-3xl bg-white/5 border border-amber-300/25 backdrop-blur-md animate-float">
+            <p class="font-arab text-2xl md:text-3xl text-amber-300 text-center leading-loose">
+              أَهْلًا وَسَهْلًا فِي مَرْكَزِ تَعْلِيْمِ اللُّغَةِ الْعَرَبِيَّةِ
+            </p>
+            <p class="text-center text-xs text-emerald-100 mt-2 font-medium">
+              "Selamat Datang di Pusat Pembelajaran Bahasa Arab Modern Madrasah Tsanawiyah"
+            </p>
+          </div>
+
+          <div class="mt-7 space-y-3 text-xs text-emerald-100/90">
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-emerald-950/50 border border-emerald-500/20">
+              <span class="text-xl">🧭</span>
+              <div>
+                <p class="font-bold text-white">Curriculum Builder & Learning Path</p>
+                <p class="text-[11px] text-emerald-200/80">Alur belajar terstruktur sesuai kurikulum KMA MTs.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-emerald-950/50 border border-emerald-500/20">
+              <span class="text-xl">🔊</span>
+              <div>
+                <p class="font-bold text-white">4 Maharah Berbasis Audio Arab Otomatis</p>
+                <p class="text-[11px] text-emerald-200/80">Istima', Kalam, Qira'ah, Kitabah & Kamus Mufrodat Fleksibel.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 pt-6 mt-6 border-t border-emerald-400/20 flex items-center justify-between text-[11px] text-emerald-200">
+          <span id="login-madrasah-label" class="font-bold text-amber-300">MTs Nusantara Terpadu</span>
+          <span id="db-mode-badge" class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30 font-bold">
+            Menghubungkan Cloud...
+          </span>
+        </div>
+      </div>
+
+      <!-- Panel Kanan: Form Portal Login Siswa & Guru -->
+      <div class="lg:col-span-6 glass-panel p-8 md:p-10 flex flex-col justify-center">
+        <div class="mb-6">
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold uppercase tracking-wider">
+            Gerbang Masuk Terpadu
+          </span>
+          <h1 class="text-2xl font-extrabold text-emerald-950 mt-2">Masuk ke Ruang Belajar</h1>
+          <p class="text-xs text-slate-500 mt-1">Pilih portal sesuai peran Anda untuk melanjutkan pembelajaran.</p>
+        </div>
+
+        <!-- Pilihan 2 Portal Login: Siswa vs Guru/Admin -->
+        <div class="grid grid-cols-2 gap-2.5 p-1.5 bg-emerald-950/10 rounded-2xl mb-6">
+          <button type="button" id="tab-role-siswa" onclick="switchLoginPortal('siswa')"
+            class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md flex items-center justify-center gap-2">
+            <span>🎓</span> <span>Portal Siswa MTs</span>
+          </button>
+          <button type="button" id="tab-role-guru" onclick="switchLoginPortal('guru')"
+            class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-emerald-900 hover:bg-white/70 flex items-center justify-center gap-2">
+            <span>🕌</span> <span>Portal Guru / Admin</span>
+          </button>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <input type="hidden" id="login-role" value="siswa">
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5" id="label-username">
+              Username Siswa (Diberikan Guru)
+            </label>
+            <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan username siswa..."
+              class="w-full px-4 py-3.5 rounded-xl bg-white border border-emerald-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-semibold">
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+              Password Akun
+            </label>
+            <div class="relative">
+              <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password..."
+                class="w-full px-4 py-3.5 rounded-xl bg-white border border-emerald-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-semibold pr-12">
+              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-700 text-sm font-bold">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-login-submit"
+            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-extrabold text-sm shadow-lg shadow-emerald-900/25 transition-all active:scale-95">
+            Masuk ke Portal Siswa MTs ➔
+          </button>
+        </form>
+
+        <div id="portal-info-box" class="mt-6 p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-xs text-emerald-950 space-y-1.5">
+          <p class="font-extrabold text-emerald-900">🔐 Informasi Akses Akun:</p>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Akun dan password siswa dikelola sepenuhnya oleh Guru Bahasa Arab melalui Portal Guru. Jika lupa password, hubungi Ustadz/Ustadzah pengampu.
+          </p>
+          <div class="pt-1 border-t border-emerald-200/70 flex flex-wrap justify-between gap-2 text-[11px] text-slate-600">
+            <span>Demo Siswa: <code class="bg-white px-1.5 py-0.5 rounded font-bold text-emerald-800">siswa</code> / <code class="bg-white px-1.5 py-0.5 rounded font-bold text-emerald-800">siswa123</code></span>
+            <span>Demo Guru: <code class="bg-white px-1.5 py-0.5 rounded font-bold text-amber-800">admin</code> / <code class="bg-white px-1.5 py-0.5 rounded font-bold text-amber-800">guru123</code></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- BAGIAN 2: SHELL APLIKASI UTAMA (MODERN LMS SIDEBAR + RUANG UTAMA)       -->
+  <!-- ======================================================================= -->
+  <div id="app-shell" class="hidden relative z-10 min-h-screen">
+
+    <!-- Backdrop Gelap Khusus Mobile/Tablet saat Drawer Terbuka -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden transition-opacity"></div>
+
+    <!-- Sidebar Navigasi Utama (Fixed Kiri 272px, Tinggi 100vh, Scroll Mandiri) -->
+    <aside id="lms-sidebar" class="glass-sidebar text-white flex flex-col justify-between">
+      <!-- Header Sidebar: Logo & Tombol Tutup Mobile -->
+      <div class="p-4 pb-3 border-b border-amber-400/20 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-emerald-950 flex items-center justify-center text-xl font-black shadow-md shrink-0">
+              🕌
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-extrabold text-sm tracking-tight leading-tight truncate text-white">NUS ARABIC CENTER</h2>
+              <span id="badge-role" class="inline-block mt-0.5 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                SISWA MTs
+              </span>
+            </div>
+          </div>
+          <button type="button" onclick="toggleMobileSidebar(false)" aria-label="Tutup Menu"
+            class="lg:hidden w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm font-bold shrink-0">
+            ✕
+          </button>
+        </div>
+
+        <!-- Kartu Profil Pengguna Aktif -->
+        <div class="mt-3.5 p-3 rounded-2xl bg-white/10 border border-amber-300/20 flex items-center gap-3">
+          <img id="sidebar-avatar" src="" alt="Foto Profil" class="w-10 h-10 rounded-full object-cover border-2 border-amber-400 bg-emerald-800 shrink-0">
+          <div class="min-w-0">
+            <p class="text-[10px] text-amber-300 font-semibold">Assalamu'alaikum,</p>
+            <p id="user-display-name" class="font-extrabold text-xs truncate text-white">Nama Pengguna</p>
+            <p id="user-display-class" class="text-[10px] text-emerald-200 truncate">Guru Bahasa Arab MTs</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Area Menu Navigasi Vertikal (Scroll Mandiri) -->
+      <div class="sidebar-scroll flex-1 overflow-y-auto px-3 py-3">
+        <nav class="space-y-1" id="sidebar-nav">
+          <button onclick="navigate('dashboard'); toggleMobileSidebar(false);" data-menu="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all bg-emerald-600 text-white shadow">
+            <span class="text-base w-5 text-center shrink-0">🏡</span> <span class="truncate">Dashboard</span>
+          </button>
+
+          <button onclick="navigate('curriculum_builder'); toggleMobileSidebar(false);" data-menu="curriculum_builder" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-amber-200 hover:bg-white/10 transition-all">
+            <span class="text-base w-5 text-center shrink-0">🧭</span> <span id="nav-label-curriculum" class="truncate">Curriculum Builder</span>
+          </button>
+
+          <button onclick="navigate('studio'); toggleMobileSidebar(false);" data-menu="studio" id="menu-studio" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-amber-200 hover:bg-white/10 transition-all">
+            <span class="text-base w-5 text-center shrink-0">🎨</span> <span class="truncate">Konten Studio (Guru)</span>
+          </button>
+
+          <button onclick="navigate('kelas'); toggleMobileSidebar(false);" data-menu="kelas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-emerald-100 hover:bg-white/10 transition-all">
+            <span class="text-base w-5 text-center shrink-0">👥</span> <span class="truncate">Kelas dan Siswa</span>
+          </button>
+
+          <div class="pt-3.5 pb-1 px-3 text-[10px] font-extrabold uppercase tracking-[0.16em] text-amber-300/80">
+            Ruang Pembelajaran
+          </div>
+          <button onclick="navigate('kurikulum'); toggleMobileSidebar(false);" data-menu="kurikulum" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-emerald-100 hover:bg-white/10 transition-all">
+            <span class="text-base w-5 text-center shrink-0">🗺️</span> <span class="truncate">Pratinjau Kurikulum</span>
+          </button>
+          <button onclick="navigate('mufrodat'); toggleMobileSidebar(false);" data-menu="mufrodat" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-emerald-100 hover:bg-white/10 transition-all">
+            <span class="text-base w-5 text-center shrink-0">📚</span> <span class="truncate">Mufrodat & Kamus</span>
+          </button>
+          <button onclick="navigate('nahwu'); toggleMobileSidebar(false);" data-menu="nahwu" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-emerald-100 hover:bg-white/10 transition-all">
+            <span class="text-base w-5 text-center shrink-0">⚖️</span> <span class="truncate">Nahwu & Shorof</span>
+          </button>
+          <button onclick="navigate('maharah'); toggleMobileSidebar(false);" data-menu="maharah" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-emerald-100 hover:bg-white/10 transition-all">
+            <span class="text-base w-5 text-center shrink-0">🎙️</span> <span class="truncate">4 Keterampilan (Maharah)</span>
+          </button>
+          <button onclick="navigate('perpustakaan'); toggleMobileSidebar(false);" data-menu="perpustakaan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-emerald-100 hover:bg-white/10 transition-all">
+            <span class="text-base w-5 text-center shrink-0">📖</span> <span class="truncate">Story Corner & Pustaka</span>
+          </button>
+
+          <div class="pt-3.5 pb-1 px-3 text-[10px] font-extrabold uppercase tracking-[0.16em] text-amber-300/80">
+            Evaluasi & Pengaturan
+          </div>
+          <button onclick="navigate('tugas'); toggleMobileSidebar(false);" data-menu="tugas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-emerald-100 hover:bg-white/10 transition-all">
+            <span class="text-base w-5 text-center shrink-0">🎮</span> <span class="truncate">Tugas, Kuis & Game World</span>
+          </button>
+          <button onclick="navigate('rekap'); toggleMobileSidebar(false);" data-menu="rekap" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-emerald-100 hover:bg-white/10 transition-all">
+            <span class="text-base w-5 text-center shrink-0">📊</span> <span class="truncate">Rekap Hasil Belajar</span>
+          </button>
+          <button onclick="navigate('pengaturan'); toggleMobileSidebar(false);" data-menu="pengaturan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-emerald-100 hover:bg-white/10 transition-all">
+            <span class="text-base w-5 text-center shrink-0">⚙️</span> <span class="truncate">Pengaturan & Profil</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Footer Sidebar: Status Sinkronisasi & Tombol Keluar Akun -->
+      <div class="p-3.5 border-t border-amber-400/20 flex flex-col gap-2 shrink-0 bg-emerald-950/40">
+        <div id="sync-status-pill" class="px-3 py-1.5 rounded-xl bg-white/10 text-[11px] text-amber-200 text-center font-bold border border-white/10">
+          ● Sinkronisasi Siap
+        </div>
+        <button onclick="logout()" class="w-full py-2.5 px-3 rounded-xl bg-rose-500/25 hover:bg-rose-500/45 text-rose-100 border border-rose-400/30 text-xs font-extrabold transition-all flex items-center justify-center gap-2">
+          <span>🚪</span> <span>Keluar Akun</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area Konten Utama (Di Sebelah Kanan Sidebar pada Desktop, Penuh pada Mobile) -->
+    <main id="lms-main" class="p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+      <!-- Top Header Dashboard Modern -->
+      <header class="glass-panel rounded-2xl px-4 py-3.5 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3 border-b-2 border-amber-400/50 sticky top-3 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Tombol Hamburger (Hanya Muncul di Tablet/HP) -->
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Buka Menu Navigasi"
+            class="lg:hidden w-10 h-10 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white flex items-center justify-center text-lg font-bold shadow shrink-0">
+            ☰
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-lg sm:text-xl lg:text-2xl font-extrabold text-emerald-950 truncate">Dashboard Pembelajaran</h1>
+            <p id="page-subtitle" class="text-[11px] sm:text-xs text-slate-600 truncate">Modern 3D Islamic Educational Experience</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span id="header-madrasah" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-950 border border-emerald-200 text-xs font-extrabold">
+            MTs Nusantara Terpadu
+          </span>
+          <button onclick="toggleAIChat()" class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-emerald-950 text-xs font-extrabold shadow-md flex items-center gap-2 transition-all active:scale-95">
+            <span>🤖</span> <span class="hidden sm:inline">AI Tutor Bahasa Arab</span><span class="sm:hidden">AI Tutor</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Container Dinamis Halaman -->
+      <div id="view-container" class="space-y-6 pb-20 w-full"></div>
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- BAGIAN 3: WIDGET CHAT AI TUTOR BAHASA ARAB (GAYA CHATGPT)               -->
+  <!-- ======================================================================= -->
+  <div id="ai-chat-drawer" class="hidden fixed bottom-5 right-5 z-50 w-[92vw] sm:w-[400px] glass-panel rounded-3xl shadow-2xl border-2 border-amber-500/50 overflow-hidden flex flex-col">
+    <div class="bg-gradient-to-r from-emerald-900 to-teal-900 text-white p-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">🤖</span>
+        <div>
+          <h3 class="font-bold text-sm">Ustadz AI Tutor Bahasa Arab</h3>
+          <p class="text-[11px] text-amber-300">Terjemah, Beri Harakat & Kaidah Nahwu/Shorof</p>
+        </div>
+      </div>
+      <button onclick="toggleAIChat()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">✕</button>
+    </div>
+
+    <div id="ai-messages" class="p-4 h-80 overflow-y-auto space-y-3 bg-emerald-50/50 text-sm">
+      <div class="p-3.5 rounded-2xl bg-white border border-emerald-100 shadow-sm text-slate-700 text-xs leading-relaxed">
+        <p class="font-extrabold text-emerald-800 mb-1">Ustadz AI</p>
+        <p>السَّلَامُ عَلَيْكُمْ! Saya asisten belajar Bahasa Arab MTs. Silakan tanyakan terjemahan kalimat, pemberian harakat lengkap, atau penjelasan kaidah Nahwu & Shorof.</p>
+      </div>
+    </div>
+
+    <div class="px-3 pt-2 bg-white flex gap-1.5 overflow-x-auto">
+      <button type="button" onclick="quickPromptAI('Berikan harakat dan arti: يقرأ التلميذ القرآن في المسجد')" class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-200">
+        ✨ Beri Harakat
+      </button>
+      <button type="button" onclick="quickPromptAI('Jelaskan perbedaan Mubtada dan Khabar beserta 2 contoh')" class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-200">
+        ⚖️ Mubtada Khabar
+      </button>
+      <button type="button" onclick="quickPromptAI('Terjemahkan ke bahasa Arab: Saya pergi ke madrasah pagi hari')" class="shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-200">
+        🌐 Terjemah Arab
+      </button>
+    </div>
+
+    <form onsubmit="sendAIMessage(event)" class="p-3 bg-white border-t border-emerald-100 flex gap-2">
+      <input type="text" id="ai-input" required placeholder="Ketik pertanyaan Bahasa Arab..."
+        class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 focus:bg-white border border-slate-200 focus:border-emerald-600 outline-none text-xs">
+      <button type="submit" id="ai-send-btn" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+        Kirim
+      </button>
+    </form>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- BAGIAN 4: MODAL BACA STORY BOOK INTERAKTIF                              -->
+  <!-- ======================================================================= -->
+  <div id="storybook-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl">
+      <div class="bg-gradient-to-r from-emerald-900 to-teal-800 text-white p-5 flex items-center justify-between">
+        <div>
+          <span id="sb-modal-cat" class="text-[10px] uppercase tracking-widest bg-amber-400/20 text-amber-200 px-2.5 py-0.5 rounded-full font-bold">Story Book</span>
+          <h3 id="sb-modal-title" class="font-extrabold text-lg mt-1">Judul Buku</h3>
+        </div>
+        <button onclick="closeStoryModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-6 md:p-8 bg-gradient-to-b from-amber-50/80 to-white space-y-4">
+        <div class="flex items-center justify-between">
+          <span id="sb-modal-author" class="text-xs font-bold text-emerald-800">Penulis</span>
+          <button id="sb-speak-btn" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+            🔊 Dengarkan Bacaan Arab
+          </button>
+        </div>
+        <p id="sb-modal-desc" class="text-xs text-slate-600"></p>
+        <div id="sb-arab-box" class="p-5 rounded-2xl bg-white border border-emerald-200 shadow-sm">
+          <p id="sb-modal-arab" class="font-arab text-2xl md:text-3xl text-slate-900"></p>
+        </div>
+        <div id="sb-indo-box" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 text-sm text-slate-700 leading-relaxed"></div>
+        <div class="pt-2 flex justify-between items-center">
+          <a id="sb-modal-link" href="#" target="_blank" rel="noopener noreferrer"
+            class="hidden px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 font-extrabold text-xs shadow">
+            🔗 Buka Link Buku Online / Flipbook / PDF ➔
+          </a>
+          <button onclick="closeStoryModal()" class="ml-auto px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- BAGIAN 5: MODAL EDIT MUFRODAT                                           -->
+  <!-- ======================================================================= -->
+  <div id="edit-mufrodat-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <form onsubmit="saveEditMufrodat(event)" class="glass-panel w-full max-w-xl rounded-3xl p-6 space-y-3">
+      <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+        <h3 class="font-extrabold text-base text-emerald-950">✏️ Edit Kosakata (Mufrodat)</h3>
+        <button type="button" onclick="document.getElementById('edit-mufrodat-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+      </div>
+      <input type="hidden" id="edit-muf-id">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Tulisan Arab Berharakat</label>
+          <input id="edit-muf-arab" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-base font-arab">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Transliterasi Latin</label>
+          <input id="edit-muf-latin" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Arti Bahasa Indonesia</label>
+          <input id="edit-muf-arti" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Kategori Fleksibel</label>
+          <input id="edit-muf-kategori" list="kategori-datalist" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Tema Pembelajaran</label>
+          <input id="edit-muf-tema" placeholder="Mis: Lingkungan Sekolah" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Tingkat Kelas</label>
+          <select id="edit-muf-kelas" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+            <option>Kelas VII</option><option>Kelas VIII</option><option>Kelas IX</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Contoh Kalimat Bahasa Arab</label>
+        <input id="edit-muf-contoh" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-arab">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Terjemahan Contoh Kalimat</label>
+          <input id="edit-muf-arti-contoh" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Ilustrasi Emoji / URL Gambar</label>
+          <input id="edit-muf-gambar" placeholder="📚 atau https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('edit-mufrodat-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Batal</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">💾 Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Helper UI Drawer Sidebar Mobile/Tablet (Tidak mengubah logika aplikasi) -->
+  <script>
+    function toggleMobileSidebar(forceState) {
+      const sidebar = document.getElementById('lms-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (!sidebar || !backdrop) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : !sidebar.classList.contains('open');
+      if (shouldOpen) {
+        sidebar.classList.add('open');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.remove('open');
+        backdrop.classList.add('hidden');
+      }
+    }
+  </script>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT UTAMA (FIREBASE REALTIME DB + KEAMANAN + TTS + CURRICULUM)   -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    const firebaseConfig = {
+      apiKey: "AIzaSyAa_0No7uX_KHBhvosmOcjTl1ULXMnChv4",
+      authDomain: "nus-arabic-center.firebaseapp.com",
+      databaseURL: "https://nus-arabic-center-default-rtdb.firebaseio.com",
+      projectId: "nus-arabic-center",
+      storageBucket: "nus-arabic-center.firebasestorage.app",
+      messagingSenderId: "943537803176",
+      appId: "1:943537803176:web:f0605e9fa12674fb56579d",
+      measurementId: "G-TL1ZJ65DWY"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const LOCAL_STORAGE_KEY = 'NUS_ARABIC_CENTER_DB_V1';
+    let firebaseDb = null;
+    let firebaseAnalytics = null;
+    let isFirebaseReady = false;
+
+    async function hashPasswordSHA256(plainText) {
+      const clean = String(plainText || '').trim();
+      if (!clean) return '';
+      if (clean.startsWith('sha256:')) return clean;
+      const encoder = new TextEncoder();
+      const data = encoder.encode('NUS_ARABIC_SALT_' + clean);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return 'sha256:' + hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getDefaultAvatar(name, role = 'guru') {
+      const initials = encodeURIComponent((name || 'NA').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase());
+      const bg = role === 'guru' ? '065f46' : '0f766e';
+      return `https://ui-avatars.com/api/?name=${initials}&background=${bg}&color=fde68a&bold=true&size=128`;
+    }
+
+    function getDefaultDatabase() {
+      return {
+        settings: {
+          madrasah: 'MTs Nusantara Terpadu',
+          tahunAjaran: '2026/2027 - Semester Ganjil',
+          geminiApiKey: '',
+          allowStudentSelfPassword: false,
+          pengumuman: 'Selamat datang di NUS ARABIC CENTER! Ikuti jalur pembelajaran di Curriculum Builder, dengarkan audio 4 Maharah, dan perkaya kosakata di Kamus Mufrodat.'
+        },
+        users: [
+          {
+            id: 'U-01',
+            username: 'admin',
+            password: 'sha256:6b2e9b39285483a76a3b7d31e5316f14f440566477030b621651e83c26728988',
+            nama: 'Ustadz Ahmad Fauzi',
+            gelar: 'S.Pd.I., M.Pd.',
+            jabatan: 'Guru Bahasa Arab MTs',
+            deskripsi: 'Pengampu Mata Pelajaran Bahasa Arab dan Pembina Klub Kaligrafi & Muhadatsah MTs.',
+            foto: '',
+            role: 'guru',
+            kelas: 'Semua Kelas',
+            nis: '1986041201',
+            status: 'Aktif'
+          },
+          {
+            id: 'U-02',
+            username: 'guru',
+            password: 'sha256:6b2e9b39285483a76a3b7d31e5316f14f440566477030b621651e83c26728988',
+            nama: 'Ustadzah Siti Maryam',
+            gelar: 'M.Pd.',
+            jabatan: 'Guru Bahasa Arab & Koordinator Kurikulum MTs',
+            deskripsi: 'Pengembang bahan ajar digital interaktif Bahasa Arab Madrasah Tsanawiyah.',
+            foto: '',
+            role: 'guru',
+            kelas: 'Semua Kelas',
+            nis: '1991081702',
+            status: 'Aktif'
+          },
+          { id: 'U-03', username: 'siswa', password: 'sha256:5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5', nama: 'Muhammad Rizki Pratama', role: 'siswa', kelas: 'VII-A', nis: '202607001', status: 'Aktif', completedNodes: ['NODE-01'] },
+          { id: 'U-04', username: 'aisyah', password: 'sha256:5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5', nama: 'Aisyah Zahra Putri', role: 'siswa', kelas: 'VIII-A', nis: '202508014', status: 'Aktif', completedNodes: [] },
+          { id: 'U-05', username: 'umar', password: 'sha256:5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5', nama: 'Umar Faruq Al-Ghifari', role: 'siswa', kelas: 'IX-A', nis: '202409022', status: 'Aktif', completedNodes: [] }
+        ],
+        mufrodatCategories: [
+          'الأُسْرَةُ (Keluarga)', 'الْمَدْرَسَةُ (Sekolah)', 'الْبَيْتُ (Rumah)', 'الطَّعَامُ (Makanan)',
+          'الْحَيَوَانَاتُ (Hewan)', 'الْأَلْوَانُ (Warna)', 'الْمِهَنُ (Profesi)', 'الْأَمَاكِنُ (Tempat)',
+          'الْأَفْعَالُ (Kata Kerja)', 'الصِّفَاتُ (Kata Sifat)'
+        ],
+        mufrodat: [
+          { id: 'M01', arab: 'أَبٌ / أُمٌّ', latin: 'Abun / Ummun', arti: 'Ayah / Ibu', kategori: 'الأُسْرَةُ (Keluarga)', tema: 'Anggota Keluarga', contohArab: 'أَبِيْ وَأُمِّيْ يُحِبَّانِ الْقِرَاءَةَ', contohIndo: 'Ayah dan ibuku menyukai membaca.', gambar: '👨‍👩‍👧', kelas: 'Kelas VII' },
+          { id: 'M02', arab: 'أَخٌ / أُخْتٌ', latin: 'Akhun / Ukhtun', arti: 'Saudara Lk / Saudari Pr', kategori: 'الأُسْرَةُ (Keluarga)', tema: 'Anggota Keluarga', contohArab: 'لِيْ أَخٌ كَبِيْرٌ وَأُخْتٌ صَغِيْرَةٌ', contohIndo: 'Saya punya kakak laki-laki dan adik perempuan.', gambar: '🧒', kelas: 'Kelas VII' },
+          { id: 'M03', arab: 'جَدٌّ / جَدَّةٌ', latin: 'Jaddun / Jaddatun', arti: 'Kakek / Nenek', kategori: 'الأُسْرَةُ (Keluarga)', tema: 'Anggota Keluarga', contohArab: 'يَسْكُنُ جَدِّيْ فِي الْقَرْيَةِ', contohIndo: 'Kakekku tinggal di desa.', gambar: '👴', kelas: 'Kelas VII' },
+          { id: 'M04', arab: 'تِلْمِيْذٌ / تِلْمِيْذَةٌ', latin: 'Tilmiidzun / Tilmiidzatun', arti: 'Siswa / Siswi', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Perkenalan (At-Ta\'aruf)', contohArab: 'أَنَا تِلْمِيْذٌ فِي الْمَدْرَسَةِ الْمُتَوَسِّطَةِ الْإِسْلَامِيَّةِ', contohIndo: 'Saya siswa di Madrasah Tsanawiyah.', gambar: '🎓', kelas: 'Kelas VII' },
+          { id: 'M05', arab: 'مُدَرِّسٌ / مُدَرِّسَةٌ', latin: 'Mudarrisun / Mudarrisatun', arti: 'Guru (Lk) / Guru (Pr)', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Warga Madrasah', contohArab: 'الْمُدَرِّسُ يَشْرَحُ الدَّرْسَ فِي الْفَصْلِ', contohIndo: 'Guru menjelaskan pelajaran di kelas.', gambar: '🕌', kelas: 'Kelas VII' },
+          { id: 'M06', arab: 'فَصْلٌ (ج) فُصُوْلٌ', latin: 'Fashlun (j) Fushuulun', arti: 'Ruang Kelas', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Fasilitas Madrasah', contohArab: 'فَصْلُنَا نَظِيْفٌ وَمُنَظَّمٌ', contohIndo: 'Kelas kami bersih dan rapi.', gambar: '🏫', kelas: 'Kelas VII' },
+          { id: 'M07', arab: 'مَكْتَبَةٌ', latin: 'Maktabatun', arti: 'Perpustakaan', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Fasilitas Madrasah', contohArab: 'أَقْرَأُ الْكُتُبَ الْمُفِيْدَةَ فِي الْمَكْتَبَةِ', contohIndo: 'Saya membaca buku-buku bermanfaat di perpustakaan.', gambar: '📚', kelas: 'Kelas VII' },
+          { id: 'M08', arab: 'سَبُّوْرَةٌ', latin: 'Sabbuuratun', arti: 'Papan Tulis', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Peralatan Kelas', contohArab: 'السَّبُّوْرَةُ أَمَامَ التَّلَامِيْذِ', contohIndo: 'Papan tulis berada di depan para siswa.', gambar: '📋', kelas: 'Kelas VII' },
+          { id: 'M09', arab: 'حَقِيْبَةٌ', latin: 'Haqiibatun', arti: 'Tas Sekolah', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Peralatan Sekolah', contohArab: 'فِي الْحَقِيْبَةِ كِتَابٌ وَقَامُوْسٌ', contohIndo: 'Di dalam tas ada buku dan kamus.', gambar: '🎒', kelas: 'Kelas VII' },
+          { id: 'M10', arab: 'قَامُوْسٌ', latin: 'Qaamuusun', arti: 'Kamus', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Peralatan Sekolah', contohArab: 'أَبْحَثُ عَنِ الْمُفْرَدَاتِ فِي الْقَامُوْسِ', contohIndo: 'Saya mencari kosakata di dalam kamus.', gambar: '📖', kelas: 'Kelas VII' },
+          { id: 'M11', arab: 'بَيْتٌ (ج) بُيُوْتٌ', latin: 'Baytun (j) Buyuutun', arti: 'Rumah', kategori: 'الْبَيْتُ (Rumah)', tema: 'Lingkungan Rumah', contohArab: 'بَيْتِيْ قَرِيْبٌ مِنَ الْمَسْجِدِ', contohIndo: 'Rumahku dekat dari masjid.', gambar: '🏡', kelas: 'Kelas VII' },
+          { id: 'M12', arab: 'غُرْفَةُ الْجُلُوْسِ', latin: 'Ghurfatul Juluusi', arti: 'Ruang Tamu / Keluarga', kategori: 'الْبَيْتُ (Rumah)', tema: 'Ruangan Rumah', contohArab: 'نَجْلِسُ مَعَ الْأُسْرَةِ فِي غُرْفَةِ الْجُلُوْسِ', contohIndo: 'Kami duduk bersama keluarga di ruang tamu.', gambar: '🛋️', kelas: 'Kelas VII' },
+          { id: 'M13', arab: 'مَطْبَخٌ', latin: 'Mathbakhun', arti: 'Dapur', kategori: 'الْبَيْتُ (Rumah)', tema: 'Ruangan Rumah', contohArab: 'أُمِّيْ تَطْبُخُ الطَّعَامَ فِي الْمَطْبَخِ', contohIndo: 'Ibuku memasak makanan di dapur.', gambar: '🍳', kelas: 'Kelas VII' },
+          { id: 'M14', arab: 'حَدِيْقَةٌ', latin: 'Hadiiqatun', arti: 'Taman / Kebun', kategori: 'الْبَيْتُ (Rumah)', tema: 'Halaman Rumah', contohArab: 'فِي الْحَدِيْقَةِ أَزْهَارٌ جَمِيْلَةٌ', contohIndo: 'Di dalam taman terdapat bunga-bunga indah.', gambar: '🌺', kelas: 'Kelas VII' },
+          { id: 'M15', arab: 'خُبْزٌ', latin: 'Khubzun', arti: 'Roti', kategori: 'الطَّعَامُ (Makanan)', tema: 'Makanan & Sarapan', contohArab: 'أَتَنَاوَلُ الْخُبْزَ وَالْحَلِيْبَ صَبَاحًا', contohIndo: 'Saya makan roti dan minum susu pada pagi hari.', gambar: '🍞', kelas: 'Kelas VIII' },
+          { id: 'M16', arab: 'أَرُزٌّ', latin: 'Aruzzun', arti: 'Nasi / Beras', kategori: 'الطَّعَامُ (Makanan)', tema: 'Makanan Pokok', contohArab: 'الْأَرُزُّ طَعَامٌ رَئِيْسِيٌّ فِي إِنْدُوْنِيْسِيَا', contohIndo: 'Nasi adalah makanan pokok di Indonesia.', gambar: '🍚', kelas: 'Kelas VIII' },
+          { id: 'M17', arab: 'فَاكِهَةٌ (ج) فَوَاكِهُ', latin: 'Faakihatun (j) Fawaakihu', arti: 'Buah-buahan', kategori: 'الطَّعَامُ (Makanan)', tema: 'Makanan Sehat', contohArab: 'أُحِبُّ الْفَوَاكِهَ الطَّازَجَةَ', contohIndo: 'Saya menyukai buah-buahan segar.', gambar: '🍎', kelas: 'Kelas VIII' },
+          { id: 'M18', arab: 'أَسَدٌ', latin: 'Asadun', arti: 'Singa', kategori: 'الْحَيَوَانَاتُ (Hewan)', tema: 'Hewan Liar', contohArab: 'الْأَسَدُ حَيَوَانٌ قَوِيٌّ فِي الْغَابَةِ', contohIndo: 'Singa adalah hewan yang kuat di hutan.', gambar: '🦁', kelas: 'Kelas VIII' },
+          { id: 'M19', arab: 'طَائِرٌ (ج) طُيُوْرٌ', latin: 'Thaa-irun (j) Thuyuurun', arti: 'Burung', kategori: 'الْحَيَوَانَاتُ (Hewan)', tema: 'Hewan di Alam', contohArab: 'تُغَرِّدُ الطُّيُوْرُ فَوْقَ الْأَشْجَارِ', contohIndo: 'Burung-burung berkicau di atas pepohonan.', gambar: '🕊️', kelas: 'Kelas VIII' },
+          { id: 'M20', arab: 'سَمَكٌ (ج) أَسْمَاكٌ', latin: 'Samakun (j) Asmaakun', arti: 'Ikan', kategori: 'الْحَيَوَانَاتُ (Hewan)', tema: 'Hewan Air', contohArab: 'يَعِيْشُ السَّمَكُ فِي النَّهْرِ وَالْبَحْرِ', contohIndo: 'Ikan hidup di sungai dan laut.', gambar: '🐟', kelas: 'Kelas VIII' },
+          { id: 'M21', arab: 'أَخْضَرُ / خَضْرَاءُ', latin: 'Akhdharu / Khadhraa-u', arti: 'Hijau', kategori: 'الْأَلْوَانُ (Warna)', tema: 'Warna-warna Alam', contohArab: 'لَوْنُ الْأَشْجَارِ أَخْضَرُ جَمِيْلٌ', contohIndo: 'Warna pepohonan hijau yang indah.', gambar: '🌿', kelas: 'Kelas VII' },
+          { id: 'M22', arab: 'أَزْرَقُ / زَرْقَاءُ', latin: 'Azraqu / Zarqaa-u', arti: 'Biru', kategori: 'الْأَلْوَانُ (Warna)', tema: 'Warna-warna Alam', contohArab: 'السَّمَاءُ الصَّافِيَةُ لَوْنُهَا أَزْرَقُ', contohIndo: 'Langit cerah warnanya biru.', gambar: '🌊', kelas: 'Kelas VII' },
+          { id: 'M23', arab: 'أَبْيَضُ / بَيْضَاءُ', latin: 'Abyadhu / Baydhaa-u', arti: 'Putih', kategori: 'الْأَلْوَانُ (Warna)', tema: 'Warna Seragam', contohArab: 'الْقَمِيْصُ الْمَدْرَسِيُّ لَوْنُهُ أَبْيَضُ', contohIndo: 'Kemeja sekolah warnanya putih.', gambar: '🤍', kelas: 'Kelas VII' },
+          { id: 'M24', arab: 'طَبِيْبٌ / طَبِيْبَةٌ', latin: 'Thabiibun / Thabiibatun', arti: 'Dokter', kategori: 'الْمِهَنُ (Profesi)', tema: 'Cita-cita & Profesi', contohArab: 'الطَّبِيْبُ يُعَالِجُ الْمَرْضَى فِي الْمُسْتَشْفَى', contohIndo: 'Dokter mengobati pasien di rumah sakit.', gambar: '🩺', kelas: 'Kelas VIII' },
+          { id: 'M25', arab: 'مُهَنْدِسٌ', latin: 'Muhandisun', arti: 'Insinyur / Arsitek', kategori: 'الْمِهَنُ (Profesi)', tema: 'Cita-cita & Profesi', contohArab: 'الْمُهَنْدِسُ يَبْنِي الْمَبَانِيَ وَالْجُسُوْرَ', contohIndo: 'Insinyur membangun gedung dan jembatan.', gambar: '👷', kelas: 'Kelas VIII' },
+          { id: 'M26', arab: 'فَلَّاحٌ', latin: 'Fallaahun', arti: 'Petani', kategori: 'الْمِهَنُ (Profesi)', tema: 'Cita-cita & Profesi', contohArab: 'الْفَلَّاحُ يَزْرَعُ الْأَرُزَّ فِي الْحَقْلِ', contohIndo: 'Petani menanam padi di sawah.', gambar: '🌾', kelas: 'Kelas VIII' },
+          { id: 'M27', arab: 'مَسْجِدٌ (ج) مَسَاجِدُ', latin: 'Masjidun (j) Masaajidu', arti: 'Masjid', kategori: 'الْأَمَاكِنُ (Tempat)', tema: 'Tempat Ibadah', contohArab: 'نُصَلِّي الْجَمَاعَةَ فِي الْمَسْجِدِ', contohIndo: 'Kami shalat berjamaah di masjid.', gambar: '🕌', kelas: 'Kelas VII' },
+          { id: 'M28', arab: 'جَبَلٌ (ج) جِبَالٌ', latin: 'Jabalun (j) Jibaalun', arti: 'Gunung', kategori: 'الْأَمَاكِنُ (Tempat)', tema: 'Keindahan Alam', contohArab: 'الْجِبَالُ مُرْتَفِعَةٌ وَمُغَطَّاةٌ بِالْغَابَاتِ', contohIndo: 'Gunung-gunung tinggi dan tertutup hutan.', gambar: '⛰️', kelas: 'Kelas IX' },
+          { id: 'M29', arab: 'نَهْرٌ (ج) أَنْهَارٌ', latin: 'Nahrun (j) Anhaarun', arti: 'Sungai', kategori: 'الْأَمَاكِنُ (Tempat)', tema: 'Keindahan Alam', contohArab: 'مَاءُ النَّهْرِ صَافٍ وَعَذْبٌ', contohIndo: 'Air sungai jernih dan tawar.', gambar: '🏞️', kelas: 'Kelas IX' },
+          { id: 'M30', arab: 'يَقْرَأُ / قَرَأَ', latin: 'Yaqra-u / Qara-a', arti: 'Membaca', kategori: 'الْأَفْعَالُ (Kata Kerja)', tema: 'Aktivitas Belajar', contohArab: 'يَقْرَأُ التِّلْمِيْذُ الْقُرْآنَ الْكَرِيْمَ', contohIndo: 'Siswa itu membaca Al-Qur\'an Al-Karim.', gambar: '📖', kelas: 'Kelas VIII' },
+          { id: 'M31', arab: 'يَكْتُبُ / كَتَبَ', latin: 'Yaktubu / Kataba', arti: 'Menulis', kategori: 'الْأَفْعَالُ (Kata Kerja)', tema: 'Aktivitas Belajar', contohArab: 'يَكْتُبُ الطَّالِبُ الدَّرْسَ فِي الدَّفْتَرِ', contohIndo: 'Pelajar menulis pelajaran di buku tulis.', gambar: '✍️', kelas: 'Kelas VIII' },
+          { id: 'M32', arab: 'يَذْهَبُ / ذَهَبَ', latin: 'Yadzhabu / Dzahaba', arti: 'Pergi', kategori: 'الْأَفْعَالُ (Kata Kerja)', tema: 'Aktivitas Harian', contohArab: 'أَذْهَبُ إِلَى الْمَدْرَسَةِ صَبَاحًا', contohIndo: 'Saya pergi ke madrasah pada pagi hari.', gambar: '🚶', kelas: 'Kelas VIII' },
+          { id: 'M33', arab: 'نَظِيْفٌ / نَظِيْفَةٌ', latin: 'Nazhiifun / Nazhiifatun', arti: 'Bersih', kategori: 'الصِّفَاتُ (Kata Sifat)', tema: 'Kebersihan Lingkungan', contohArab: 'النَّظَافَةُ مِنَ الْإِيْمَانِ', contohIndo: 'Kebersihan adalah sebagian dari iman.', gambar: '✨', kelas: 'Kelas VII' },
+          { id: 'M34', arab: 'جَمِيْلٌ / جَمِيْلَةٌ', latin: 'Jamiilun / Jamiilatun', arti: 'Indah / Bagus', kategori: 'الصِّفَاتُ (Kata Sifat)', tema: 'Keindahan Alam', contohArab: 'الطَّبِيْعَةُ فِي بِلَادِنَا جَمِيْلَةٌ جِدًّا', contohIndo: 'Alam di negeri kita sangat indah.', gambar: '🌟', kelas: 'Kelas IX' },
+          { id: 'M35', arab: 'مُجْتَهِدٌ / مُجْتَهِدَةٌ', latin: 'Mujtahidun / Mujtahidatun', arti: 'Rajin / Bersungguh-sungguh', kategori: 'الصِّفَاتُ (Kata Sifat)', tema: 'Karakter Siswa', contohArab: 'التِّلْمِيْذُ الْمُجْتَهِدُ يَنْجَحُ فِي الِامْتِحَانِ', contohIndo: 'Siswa yang rajin akan berhasil dalam ujian.', gambar: '🏆', kelas: 'Kelas IX' }
+        ],
+        nahwuShorof: [
+          {
+            id: 'NS-01', jenis: 'Nahwu', kelas: 'Kelas VII',
+            judul: '1. Pembagian Kalimat (أَقْسَامُ الْكَلِمَةِ : اِسْمٌ - فِعْلٌ - حَرْفٌ)',
+            ringkasan: 'Mengenal tiga jenis kata dasar dalam bahasa Arab beserta ciri-cirinya.',
+            arab: 'اَلْكَلِمَةُ ثَلَاثَةُ أَقْسَامٍ:\n١. اِسْمٌ (Kata Benda/Sifat): كِتَابٌ، مَدْرَسَةٌ، جَبَلٌ، أَحْمَدُ\n٢. فِعْلٌ (Kata Kerja): كَتَبَ (telah menulis)، يَكْتُبُ (sedang menulis)، اُكْتُبْ (tulislah!)\n٣. حَرْفٌ (Kata Bantu/Depan): فِيْ (di dalam)، إِلَى (ke)، عَلَى (di atas)، مِنْ (dari)',
+            indo: 'Dalam ilmu Nahwu, setiap kata disebut Al-Kalimah dan terbagi menjadi 3:\n1. ISIM (اِسْمٌ): Kata benda, nama orang, tempat, atau sifat yang tidak terikat waktu. Cirinya bisa bertanwin atau diawali الـ.\n2. FI\'IL (فِعْلٌ): Kata kerja yang terikat waktu (Madhi = lampau, Mudhari\' = sekarang/akan datang, Amr = perintah).\n3. HARF (حَرْفٌ): Kata tugas yang maknanya jelas setelah bersambung dengan kata lain.'
+          },
+          {
+            id: 'NS-02', jenis: 'Nahwu', kelas: 'Kelas VII',
+            judul: '2. Mubtada\' dan Khabar (الْمُبْتَدَأُ وَالْخَبَرُ)',
+            ringkasan: 'Kaidah menyusun kalimat nominal (Jumlah Ismiyyah) yang berkesesuaian jenisnya.',
+            arab: 'الْجُمْلَةُ الِاسْمِيَّةُ = مُبْتَدَأٌ (مَرْفُوْعٌ) + خَبَرٌ (مَرْفُوْعٌ)\n• الْفَصْلُ نَظِيْفٌ (Kelas itu bersih - Mudzakkar)\n• السَّبُّوْرَةُ نَظِيْفَةٌ (Papan tulis itu bersih - Mu\'annats)\n• الْجَبَلُ مُرْتَفِعٌ (Gunung itu tinggi)',
+            indo: 'Mubtada\' adalah subjek di awal kalimat (umumnya diawali الـ dan berharakat Dhammah). Khabar adalah predikat yang menerangkan Mubtada\' dan juga berharakat Dhammah.\nCatatan Penting: Jika Mubtada\' berbentuk Mu\'annats (berakhiran ة seperti السَّبُّوْرَةُ), maka Khabar wajib diberi Ta\' Marbuthah (نَظِيْفَةٌ).'
+          },
+          {
+            id: 'NS-03', jenis: 'Shorof', kelas: 'Kelas VIII',
+            judul: '3. Tashrif Istilahi Dasar (التَّصْرِيْفُ الِاصْطِلَاحِيُّ)',
+            ringkasan: 'Perubahan satu akar kata menjadi berbagai bentuk makna dalam ilmu Shorof.',
+            arab: 'فَعَلَ - يَفْعُلُ - فَعْلًا - فَاعِلٌ - مَفْعُوْلٌ - اُفْعُلْ - لَا تَفْعُلْ\nContoh pada akar kata ك - ت - ب (Menulis):\nكَتَبَ (telah menulis) ➔ يَكْتُبُ (sedang menulis) ➔ كِتَابَةً (tulisan) ➔ كَاتِبٌ (penulis) ➔ مَكْتُوْبٌ (yang ditulis) ➔ اُكْتُبْ! (tulislah!)',
+            indo: 'Tashrif Istilahi adalah mengubah bentuk asal kata (Fi\'il Madhi) ke bentuk-bentuk lain untuk menghasilkan makna baru:\n• Fi\'il Madhi (كَتَبَ): Kata kerja lampau\n• Fi\'il Mudhari\' (يَكْتُبُ): Kata kerja sedang/akan datang\n• Mashdar (كِتَابَةً): Kata benda abstrak\n• Isim Fa\'il (كَاتِبٌ): Pelaku pekerjaan\n• Isim Maf\'ul (مَكْتُوْبٌ): Objek yang dikenai pekerjaan\n• Fi\'il Amr (اُكْتُبْ): Kata kerja perintah'
+          }
+        ],
+        maharah: [
+          {
+            id: 'MAH-01', skill: 'Istima',
+            judul: 'Perkenalan Siswa Baru di Madrasah (التَّعَارُفُ)',
+            instruksi: 'Tekan tombol Play Audio, atur kecepatan bacaan jika perlu, dan simak harakat akhir setiap kata.',
+            arab: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ.\nاِسْمِيْ مُحَمَّدُ رِزْقِيْ، أَنَا تِلْمِيْذٌ فِي الصَّفِّ السَّابِعِ مِنَ الْمَدْرَسَةِ الْمُتَوَسِّطَةِ الْإِسْلَامِيَّةِ.\nأَسْكُنُ فِي قَرْيَةٍ جَمِيْلَةٍ قَرِيْبَةٍ مِنَ الْجَبَلِ وَالنَّهْرِ.',
+            indo: 'Assalamu\'alaikum warahmatullahi wabarakatuh. Namaku Muhammad Rizki, saya siswa kelas tujuh di Madrasah Tsanawiyah. Saya tinggal di desa yang indah dekat gunung dan sungai.',
+            gambar: ''
+          },
+          {
+            id: 'MAH-02', skill: 'Kalam',
+            judul: 'Percakapan Bertanya Kabar & Asal (الْحِوَارُ)',
+            instruksi: 'Putar dialog secara utuh atau klik tombol suara di tiap baris tokoh untuk menirukan intonasinya.',
+            arab: 'أَحْمَدُ : السَّلَامُ عَلَيْكُمْ يَا أَخِيْ! مَا اسْمُكَ؟\nعُمَرُ : وَعَلَيْكُمُ السَّلَامُ، اِسْمِيْ عُمَرُ. وَأَنْتَ؟\nأَحْمَدُ : اِسْمِيْ أَحْمَدُ، مِنْ أَيْنَ أَنْتَ يَا عُمَرُ؟\nعُمَرُ : أَنَا مِنْ إِنْدُوْنِيْسِيَا، تَشَرَّفْتُ بِمَعْرِفَتِكَ.',
+            indo: 'Ahmad: Assalamu\'alaikum saudaraku! Siapa namamu?\nUmar: Wa\'alaikumussalam, namaku Umar. Dan kamu?\nAhmad: Namaku Ahmad, dari mana asalmu wahai Umar?\nUmar: Saya dari Indonesia, senang berkenalan denganmu.',
+            gambar: ''
+          },
+          {
+            id: 'MAH-03', skill: 'Qiraah',
+            judul: 'Keindahan Alam & Kelestarian Lingkungan (جَمَالُ الطَّبِيْعَةِ)',
+            instruksi: 'Bacalah teks Arab berharakat berikut sambil mendengarkan audio per paragraf.',
+            arab: 'خَلَقَ اللهُ الطَّبِيْعَةَ جَمِيْلَةً. فِي بِلَادِنَا جِبَالٌ خَضْرَاءُ وَأَنْهَارٌ صَافِيَةٌ.\nيَجِبُ عَلَيْنَا أَنْ نُحَافِظَ عَلَى نَظَافَةِ الْبِيْئَةِ وَنَزْرَعَ الْأَشْجَارَ حَوْلَ الْمَدْرَسَةِ.',
+            indo: 'Allah menciptakan alam semesta ini indah. Di negeri kita terdapat gunung-gunung hijau dan sungai-sungai jernih.\nKita wajib menjaga kebersihan lingkungan dan menanam pepohonan di sekitar madrasah.',
+            gambar: ''
+          },
+          {
+            id: 'MAH-04', skill: 'Kitabah',
+            judul: 'Latihan Menyusun Kalimat Kegiatan Harian (يَوْمِيَّاتِيْ)',
+            instruksi: 'Pelajari pola kalimat contoh berikut, dengarkan pelafalannya, lalu tulis latihanmu di papan ketik Arab.',
+            arab: 'أَسْتَيْقِظُ مِنَ النَّوْمِ صَبَاحًا، ثُمَّ أَتَوَضَّأُ وَأُصَلِّي الصُّبْحَ، ثُمَّ أَذْهَبُ إِلَى الْمَدْرَسَةِ بِسُرُوْرٍ.',
+            indo: 'Saya bangun tidur pada pagi hari, kemudian berwudhu dan shalat Subuh, lalu pergi ke madrasah dengan gembira.',
+            gambar: ''
+          }
+        ],
+        curricula: [
+          {
+            id: 'CUR-01',
+            nama: 'Kurikulum Bahasa Arab MTs Kelas VII — Semester Ganjil',
+            deskripsi: 'Program pembelajaran terpadu berbasis KMA MTs yang memadukan penguasaan mufrodat, kaidah dasar Nahwu, empat keterampilan berbahasa, serta evaluasi interaktif.',
+            jenjang: 'Madrasah Tsanawiyah (MTs)',
+            kelas: 'Kelas VII',
+            semester: 'Ganjil',
+            tahunAjaran: '2026/2027',
+            tujuan: 'Siswa mampu berkomunikasi sederhana tentang perkenalan diri, fasilitas madrasah, dan peralatan sekolah menggunakan struktur Mubtada\' & Khabar.',
+            capaian: 'Memahami wacana lisan dan tulisan berharakat sederhana serta menyusun kalimat nominal dengan tepat.',
+            kompetensi: 'Istima\', Kalam, Qira\'ah, Kitabah, Mufrodat & Nahwu Dasar',
+            aktif: true,
+            dibuatOleh: 'Ustadz Ahmad Fauzi, S.Pd.I., M.Pd.',
+            units: [
+              {
+                id: 'UNIT-01', urutan: 1,
+                judul: 'Unit 1: التَّعَارُفُ (Perkenalan & Warga Madrasah)',
+                bab: 'Bab 1 • Tema Perkenalan',
+                deskripsi: 'Rangkaian pembelajaran lengkap dari pengenalan kosakata hingga evaluasi akhir bab.',
+                nodes: [
+                  { id: 'NODE-01', tipe: 'Mufrodat', judul: 'Kosakata Perkenalan & Madrasah', refId: 'الْمَدْرَسَةُ (Sekolah)', wajib: true, level: 'Dasar' },
+                  { id: 'NODE-02', tipe: 'Nahwu', judul: 'Pembagian Kalimat (Isim, Fi\'il, Harf)', refId: 'NS-01', wajib: true, level: 'Dasar' },
+                  { id: 'NODE-03', tipe: 'Istima', judul: 'Simakan Perkenalan Siswa Baru', refId: 'MAH-01', wajib: true, level: 'Dasar' },
+                  { id: 'NODE-04', tipe: 'Kalam', judul: 'Praktik Dialog Bertanya Kabar', refId: 'MAH-02', wajib: true, level: 'Menengah' },
+                  { id: 'NODE-05', tipe: 'Kuis', judul: 'Evaluasi & Kuis Bab Perkenalan', refId: 'Semua', wajib: true, level: 'Evaluasi' }
+                ]
+              },
+              {
+                id: 'UNIT-02', urutan: 2,
+                judul: 'Unit 2: جَمَالُ الطَّبِيْعَةِ (Keindahan Alam & Lingkungan)',
+                bab: 'Bab 2 • Tema Lingkungan Hidup',
+                deskripsi: 'Memahami kosakata alam semesta, kaidah Mubtada Khabar, dan bacaan pelestarian alam.',
+                nodes: [
+                  { id: 'NODE-06', tipe: 'Nahwu', judul: 'Kaidah Mubtada\' dan Khabar', refId: 'NS-02', wajib: true, level: 'Menengah' },
+                  { id: 'NODE-07', tipe: 'Qiraah', judul: 'Bacaan Keindahan Alam & Lingkungan', refId: 'MAH-03', wajib: true, level: 'Menengah' },
+                  { id: 'NODE-08', tipe: 'StoryBook', judul: 'Story Book: Sahabat Alam & Hutan', refId: 'BK-01', wajib: false, level: 'Pengayaan' },
+                  { id: 'NODE-09', tipe: 'Game', judul: 'Game World: Tantangan Tebak Mufrodat', refId: 'game', wajib: true, level: 'Evaluasi' }
+                ]
+              }
+            ]
+          }
+        ],
+        books: [
+          {
+            id: 'BK-01', judul: 'Story Book: Sahabat Alam & Hutan Madrasah', penulis: 'Tim NUS Arabic Center', kategori: 'Story Book', kelas: 'Semua Kelas', emoji: '🌳', warna: 'from-emerald-700 to-teal-900',
+            deskripsi: 'Kisah bergambar dwibahasa Arab-Indonesia tentang reboisasi dan menjaga kebersihan sungai.',
+            arab: 'ذَهَبَ أَحْمَدُ وَعَائِشَةُ مَعَ أَصْدِقَائِهِمَا إِلَى حَدِيْقَةِ الْمَدْرَسَةِ. قَامُوْا بِزِرَاعَةِ الْأَشْجَارِ الْخَضْرَاءِ لِتَكُوْنَ الْبِيْئَةُ جَمِيْلَةً وَنَظِيْفَةً.',
+            indo: 'Ahmad dan Aisyah pergi bersama teman-teman mereka ke taman madrasah. Mereka menanam pepohonan hijau agar lingkungan menjadi indah dan bersih.', link: ''
+          },
+          {
+            id: 'BK-02', judul: 'Buku Saku Percakapan Harian MTs (Al-Hiwar)', penulis: 'Ustadz Ahmad Fauzi, S.Pd.I', kategori: 'Buku Online', kelas: 'Kelas VII', emoji: '🕌', warna: 'from-teal-700 to-cyan-900',
+            deskripsi: 'Kumpulan dialog praktis di kelas, perpustakaan, kantin, dan masjid madrasah.',
+            arab: 'أَيْنَ تَذْهَبُ يَا صَدِيْقِيْ؟ أَذْهَبُ إِلَى الْمَكْتَبَةِ لِأَقْرَأَ الْكُتُبَ الْمُفِيْدَةَ وَالْقَامُوْسَ الْعَرَبِيَّ.',
+            indo: 'Ke mana kamu pergi wahai temanku? Saya pergi ke perpustakaan untuk membaca buku-buku bermanfaat dan kamus bahasa Arab.', link: ''
+          },
+          {
+            id: 'BK-03', judul: 'Qishah Islamiyah: Hikmah Menuntut Ilmu', penulis: 'Ustadzah Siti Maryam, M.Pd', kategori: 'Story Book', kelas: 'Kelas VIII & IX', emoji: '📜', warna: 'from-amber-600 to-orange-800',
+            deskripsi: 'Cerita pendek inspiratif berharakat lengkap untuk melatih kemampuan membaca (Qira\'ah).',
+            arab: 'طَلَبُ الْعِلْمِ فَرِيْضَةٌ عَلَى كُلِّ مُسْلِمٍ. مَنْ جَدَّ وَجَدَ، وَمَنْ زَرَعَ حَصَدَ.',
+            indo: 'Menuntut ilmu adalah kewajiban bagi setiap muslim. Barang siapa bersungguh-sungguh pasti berhasil, dan barang siapa menanam pasti menuai.', link: ''
+          }
+        ],
+        quizzes: [
+          { id: 'QZ-01', tipe: 'Pilihan Ganda', kategori: 'Mufrodat', kelas: 'Kelas VII', arab: 'مَا مَعْنَى كَلِمَةِ "مَكْتَبَةٌ"؟', pertanyaan: 'Apa arti dari kosakata "Maktabatun"?', opsiA: 'Perpustakaan', opsiB: 'Kantin Sekolah', opsiC: 'Lapangan Olahraga', opsiD: 'Laboratorium', jawaban: 'A', poin: 20 },
+          { id: 'QZ-02', tipe: 'Pilihan Ganda', kategori: 'Nahwu', kelas: 'Kelas VII', arab: 'السَّبُّوْرَةُ ....... (أَكْمِلْ بِالْخَبَرِ الْمُنَاسِبِ)', pertanyaan: 'Pilihlah Khabar yang tepat untuk Mubtada\' "As-Sabbuuratu":', opsiA: 'نَظِيْفٌ', opsiB: 'نَظِيْفَةٌ', opsiC: 'جَدِيْدٌ', opsiD: 'كَبِيْرٌ', jawaban: 'B', poin: 20 },
+          { id: 'QZ-03', tipe: 'Pilihan Ganda', kategori: 'Shorof', kelas: 'Kelas VIII', arab: 'كَتَبَ ➔ يَكْتُبُ ➔ ....... (اِسْمُ الْفَاعِلِ)', pertanyaan: 'Bentuk Isim Fa\'il (pelaku/penulis) dari akar kata Kataba adalah:', opsiA: 'مَكْتُوْبٌ', opsiB: 'اُكْتُبْ', opsiC: 'كَاتِبٌ', opsiD: 'مَكْتَبٌ', jawaban: 'C', poin: 20 },
+          { id: 'QZ-04', tipe: 'Susun Kalimat', kategori: 'Kitabah', kelas: 'Kelas VII', arab: 'الْمَدْرَسَةِ - إِلَى - أَذْهَبُ - صَبَاحًا', pertanyaan: 'Susunlah kata-kata acak di atas menjadi kalimat Arab yang benar:', opsiA: 'أَذْهَبُ إِلَى الْمَدْرَسَةِ صَبَاحًا', opsiB: 'إِلَى أَذْهَبُ صَبَاحًا الْمَدْرَسَةِ', opsiC: 'صَبَاحًا الْمَدْرَسَةِ أَذْهَبُ إِلَى', opsiD: 'الْمَدْرَسَةِ صَبَاحًا إِلَى أَذْهَبُ', jawaban: 'A', poin: 20 },
+          { id: 'QZ-05', tipe: 'Pilihan Ganda', kategori: 'Mufrodat', kelas: 'Kelas IX', arab: 'نَقُوْمُ بِـ "التَّشْجِيْرِ" حَوْلَ الْمَدْرَسَةِ', pertanyaan: 'Apa arti dari "At-Tasyjiiru" dalam pelestarian alam?', opsiA: 'Pencemaran sungai', opsiB: 'Reboisasi / Penghijauan', opsiC: 'Penebangan pohon', opsiD: 'Pemanasan bumi', jawaban: 'B', poin: 20 }
+        ],
+        tugas: [
+          { id: 'TG-01', kelas: 'Kelas VII', judul: 'Tugas 1: Membuat Kalimat Mubtada\' & Khabar', deskripsi: 'Tuliskan 3 contoh kalimat Mubtada\' dan Khabar tentang peralatan sekolah beserta artinya dalam Bahasa Indonesia.', tenggat: '2026-12-20' },
+          { id: 'TG-02', kelas: 'Kelas VIII', judul: 'Tugas 2: Paragraf Aktivitas Pagi (Kitabah)', deskripsi: 'Tuliskan 3 kalimat Bahasa Arab tentang kegiatanmu sejak bangun tidur hingga berangkat ke madrasah.', tenggat: '2026-12-24' }
+        ],
+        submissions: [],
+        scores: [
+          { id: 'SC-01', tanggal: '2026-12-06', username: 'siswa', nama: 'Muhammad Rizki Pratama', kelas: 'VII-A', jenis: 'Kuis', judul: 'Latihan Mufrodat Kelas VII', skor: 80, max: 100 },
+          { id: 'SC-02', tanggal: '2026-12-06', username: 'aisyah', nama: 'Aisyah Zahra Putri', kelas: 'VIII-A', jenis: 'Kuis', judul: 'Latihan Nahwu & Shorof', skor: 100, max: 100 }
+        ]
+      };
+    }
+
+    window.APP = {
+      user: null,
+      menu: 'dashboard',
+      db: getDefaultDatabase(),
+      filters: {
+        mufTab: 'mufrodat',
+        mufSearch: '',
+        mufKelas: 'Semua',
+        mufKat: 'Semua',
+        mufSort: 'default',
+        kamusDir: 'all',
+        nsJenis: 'Semua',
+        maharahTab: 'Istima',
+        rekapKelas: 'Semua',
+        selectedCurId: 'CUR-01'
+      },
+      audio: { rate: 0.85, loop: false, voiceIdx: 0, voices: [], fallbackAudio: null },
+      quiz: { active: false, mode: 'kuis', list: [], idx: 0, score: 0 }
+    };
+
+    function migrateDatabaseSafely(rawDb) {
+      const def = getDefaultDatabase();
+      const merged = { ...def, ...rawDb };
+      merged.settings = { ...def.settings, ...(rawDb.settings || {}) };
+      if (!Array.isArray(merged.mufrodatCategories) || merged.mufrodatCategories.length === 0) {
+        merged.mufrodatCategories = def.mufrodatCategories;
+      }
+      (merged.mufrodat || []).forEach(m => {
+        if (m.kategori && !merged.mufrodatCategories.includes(m.kategori)) {
+          merged.mufrodatCategories.push(m.kategori);
+        }
+      });
+      if (!Array.isArray(merged.curricula) || merged.curricula.length === 0) {
+        merged.curricula = def.curricula;
+      }
+      return merged;
+    }
+
+    function initStorageEngine() {
+      const badge = document.getElementById('db-mode-badge');
+      const pill = document.getElementById('sync-status-pill');
+
+      if (firebaseConfig && firebaseConfig.apiKey && firebaseConfig.databaseURL) {
+        try {
+          const app = initializeApp(firebaseConfig);
+          firebaseAnalytics = getAnalytics(app);
+          firebaseDb = getDatabase(app);
+          isFirebaseReady = true;
+          badge.textContent = '🔥 Firebase Cloud Terhubung';
+          badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-bold';
+          pill.textContent = '● Firebase Realtime Aktif';
+
+          const rootRef = ref(firebaseDb, 'nus_arabic_center');
+          onValue(rootRef, (snapshot) => {
+            const val = snapshot.val();
+            if (val) {
+              window.APP.db = migrateDatabaseSafely(val);
+              localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(window.APP.db));
+              document.getElementById('login-madrasah-label').textContent = window.APP.db.settings.madrasah;
+              if (window.APP.user) {
+                const updatedMe = window.APP.db.users.find(u => u.id === window.APP.user.id);
+                if (updatedMe) {
+                  window.APP.user = updatedMe;
+                  refreshIdentityHeader();
+                }
+                renderView();
+              }
+            } else {
+              persistDatabase();
+            }
+          });
+          return;
+        } catch (err) {
+          console.warn('Firebase fallback ke localStorage:', err);
+        }
+      }
+
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (saved) {
+        try {
+          window.APP.db = migrateDatabaseSafely(JSON.parse(saved));
+        } catch (e) {
+          window.APP.db = getDefaultDatabase();
+        }
+      } else {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(window.APP.db));
+      }
+      badge.textContent = '💾 Mode Lokal Aktif';
+    }
+
+    window.persistDatabase = function() {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(window.APP.db));
+      if (isFirebaseReady && firebaseDb) {
+        set(ref(firebaseDb, 'nus_arabic_center'), window.APP.db).catch(err => {
+          showToast('Gagal sinkron ke Firebase: ' + err.message, 'error');
+        });
+      }
+    };
+
+    function initNature3D() {
+      const canvas = document.getElementById('nature-3d-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x022c22, 0.024);
+      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 5.5, 20);
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      scene.add(new THREE.AmbientLight(0xa7f3d0, 0.95));
+      const sun = new THREE.DirectionalLight(0xfde68a, 1.4);
+      sun.position.set(18, 28, 12);
+      scene.add(sun);
+
+      const groundGeo = new THREE.PlaneGeometry(95, 95, 36, 36);
+      groundGeo.rotateX(-Math.PI / 2);
+      const pos = groundGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const z = pos.getZ(i);
+        pos.setY(i, Math.sin(x * 0.14) * Math.cos(z * 0.14) * 2.1 - 3.2);
+      }
+      groundGeo.computeVertexNormals();
+      scene.add(new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.85, flatShading: true })));
+
+      const islamicGroup = new THREE.Group();
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x78350f, emissiveIntensity: 0.35, metalness: 0.65, roughness: 0.25 });
+      const sq1 = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.09, 8, 4), goldMat);
+      const sq2 = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.09, 8, 4), goldMat);
+      sq2.rotation.z = Math.PI / 4;
+      const outerRing = new THREE.Mesh(new THREE.TorusGeometry(4.1, 0.05, 12, 48), goldMat);
+      islamicGroup.add(sq1, sq2, outerRing);
+      islamicGroup.position.set(0, 6.2, -10);
+      scene.add(islamicGroup);
+
+      const forest = new THREE.Group();
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, flatShading: true });
+      const leafA = new THREE.MeshStandardMaterial({ color: 0x10b981, flatShading: true });
+      const leafB = new THREE.MeshStandardMaterial({ color: 0x34d399, flatShading: true });
+      for (let i = 0; i < 42; i++) {
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 1.5, 6), trunkMat);
+        trunk.position.y = 0.75;
+        const c1 = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.3, 6), i % 2 === 0 ? leafA : leafB);
+        c1.position.y = 2.2;
+        tree.add(trunk, c1);
+        const ang = Math.random() * Math.PI * 2;
+        const rad = 7 + Math.random() * 26;
+        tree.position.set(Math.cos(ang) * rad, -3.0, Math.sin(ang) * rad - 5);
+        const sc = 0.75 + Math.random() * 0.8;
+        tree.scale.set(sc, sc, sc);
+        forest.add(tree);
+      }
+      scene.add(forest);
+
+      const count = 140;
+      const pGeo = new THREE.BufferGeometry();
+      const pArr = new Float32Array(count * 3);
+      for (let i = 0; i < count * 3; i += 3) {
+        pArr[i] = (Math.random() - 0.5) * 44;
+        pArr[i + 1] = Math.random() * 14 - 1;
+        pArr[i + 2] = (Math.random() - 0.5) * 38;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+      const fireflies = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xfde68a, size: 0.24, transparent: true, opacity: 0.85 }));
+      scene.add(fireflies);
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        islamicGroup.rotation.z = t * 0.12;
+        islamicGroup.rotation.y = Math.sin(t * 0.25) * 0.25;
+        forest.rotation.y = Math.sin(t * 0.06) * 0.12;
+        fireflies.rotation.y = t * 0.03;
+        fireflies.position.y = Math.sin(t * 0.7) * 0.35;
+        camera.position.x = Math.sin(t * 0.1) * 1.4;
+        camera.lookAt(0, 1.5, -4);
+        renderer.render(scene, camera);
+      }
+      animate();
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    function loadArabicVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const allVoices = window.speechSynthesis.getVoices();
+      const arVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+      window.APP.audio.voices = arVoices.length > 0 ? arVoices : allVoices.slice(0, 5);
+    }
+    if ('speechSynthesis' in window) {
+      loadArabicVoices();
+      window.speechSynthesis.onvoiceschanged = loadArabicVoices;
+    }
+
+    window.stopArabicAudio = function() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (window.APP.audio.fallbackAudio) {
+        window.APP.audio.fallbackAudio.pause();
+        window.APP.audio.fallbackAudio = null;
+      }
+    };
+
+    window.pauseResumeArabicAudio = function() {
+      if ('speechSynthesis' in window) {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          showToast('Melanjutkan pemutaran audio...', 'info');
+        } else if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.pause();
+          showToast('Audio dijeda (Pause).', 'info');
+        }
+      }
+    };
+
+    window.speakArabic = function(text, options = {}) {
+      const cleanText = String(text || '').trim();
+      if (!cleanText) return;
+      stopArabicAudio();
+      const rate = options.rate || window.APP.audio.rate || 0.85;
+      const pitch = options.pitch || 1.0;
+      const loop = options.loop !== undefined ? options.loop : window.APP.audio.loop;
+      const arVoices = ('speechSynthesis' in window) ? window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('ar')) : [];
+      if ('speechSynthesis' in window && arVoices.length > 0) {
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.lang = 'ar-SA'; utter.rate = rate; utter.pitch = pitch;
+        const chosenVoice = arVoices[options.voiceOffset ? options.voiceOffset % arVoices.length : (window.APP.audio.voiceIdx % arVoices.length)];
+        if (chosenVoice) utter.voice = chosenVoice;
+        utter.onend = () => { if (loop && window.APP.audio.loop) setTimeout(() => speakArabic(cleanText, options), 600); };
+        window.speechSynthesis.speak(utter);
+        return;
+      }
+      try {
+        const snippet = cleanText.slice(0, 190);
+        const audio = new Audio(`https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=${encodeURIComponent(snippet)}`);
+        audio.playbackRate = rate; audio.loop = loop; window.APP.audio.fallbackAudio = audio;
+        audio.play().catch(() => {
+          if ('speechSynthesis' in window) {
+            const utter = new SpeechSynthesisUtterance(cleanText);
+            utter.lang = 'ar-SA'; utter.rate = rate; utter.pitch = pitch;
+            window.speechSynthesis.speak(utter);
+          } else { showToast('Perangkat belum mendukung sintesis suara.', 'info'); }
+        });
+      } catch (e) { showToast('Gagal memutar audio Arab.', 'error'); }
+    };
+
+    window.playKalamDialogue = function(fullDialogText) {
+      const lines = String(fullDialogText || '').split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) return;
+      stopArabicAudio();
+      let idx = 0; const speakers = [];
+      function playNextLine() {
+        if (idx >= lines.length) return;
+        const line = lines[idx]; const parts = line.split(':');
+        const speakerName = parts.length > 1 ? parts[0].trim() : 'Tokoh';
+        const speechContent = parts.length > 1 ? parts.slice(1).join(':').trim() : line;
+        if (!speakers.includes(speakerName)) speakers.push(speakerName);
+        const spkIndex = speakers.indexOf(speakerName);
+        const arVoices = ('speechSynthesis' in window) ? window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('ar')) : [];
+        if ('speechSynthesis' in window && arVoices.length > 0) {
+          const utter = new SpeechSynthesisUtterance(speechContent);
+          utter.lang = 'ar-SA'; utter.rate = window.APP.audio.rate || 0.85;
+          utter.pitch = spkIndex % 2 === 0 ? 0.95 : 1.18;
+          utter.voice = arVoices[spkIndex % arVoices.length];
+          utter.onend = () => { idx++; setTimeout(playNextLine, 350); };
+          window.speechSynthesis.speak(utter);
+        } else { speakArabic(speechContent, { pitch: spkIndex % 2 === 0 ? 0.95 : 1.18 }); }
+      }
+      playNextLine();
+      showToast('Memutar percakapan dengan perbedaan suara antar tokoh...');
+    };
+
+    window.showToast = function(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-amber-600' : 'bg-emerald-800';
+      el.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 transition-all`;
+      el.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    };
+
+    window.togglePasswordVisibility = function() {
+      const inp = document.getElementById('login-password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
+
+    window.switchLoginPortal = function(role) {
+      document.getElementById('login-role').value = role;
+      const tSiswa = document.getElementById('tab-role-siswa');
+      const tGuru = document.getElementById('tab-role-guru');
+      const lbl = document.getElementById('label-username');
+      const inp = document.getElementById('login-username');
+      const btn = document.getElementById('btn-login-submit');
+      if (role === 'siswa') {
+        tSiswa.className = 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-md flex items-center justify-center gap-2';
+        tGuru.className = 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-emerald-900 hover:bg-white/70 flex items-center justify-center gap-2';
+        lbl.textContent = 'Username Siswa (Diberikan Guru)';
+        inp.placeholder = 'Masukkan username siswa...';
+        btn.className = 'w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-extrabold text-sm shadow-lg shadow-emerald-900/25 transition-all active:scale-95';
+        btn.textContent = 'Masuk ke Portal Siswa MTs ➔';
+      } else {
+        tGuru.className = 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-gradient-to-r from-amber-500 to-yellow-600 text-emerald-950 shadow-md flex items-center justify-center gap-2';
+        tSiswa.className = 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-emerald-900 hover:bg-white/70 flex items-center justify-center gap-2';
+        lbl.textContent = 'Username Guru / Admin';
+        inp.placeholder = 'Masukkan username guru...';
+        btn.className = 'w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-emerald-950 font-extrabold text-sm shadow-lg shadow-amber-900/20 transition-all active:scale-95';
+        btn.textContent = 'Masuk ke Portal Guru & Konten Studio ➔';
+      }
+    };
+
+    function getFormattedTeacherName(user) {
+      if (!user) return '';
+      const gelar = (user.gelar || '').trim();
+      return gelar ? `${user.nama}, ${gelar}` : user.nama;
+    }
+
+    function refreshIdentityHeader() {
+      const u = window.APP.user;
+      if (!u) return;
+      const fullName = u.role === 'guru' ? getFormattedTeacherName(u) : u.nama;
+      document.getElementById('user-display-name').textContent = fullName;
+      document.getElementById('user-display-class').textContent = u.role === 'guru' ? (u.jabatan || 'Guru Bahasa Arab MTs') : 'Kelas ' + u.kelas;
+      document.getElementById('badge-role').textContent = u.role === 'guru' ? 'PORTAL GURU / ADMIN' : 'PORTAL SISWA MTs';
+      document.getElementById('header-madrasah').textContent = window.APP.db.settings.madrasah;
+      document.getElementById('sidebar-avatar').src = u.foto || getDefaultAvatar(u.nama, u.role);
+    }
+
+    window.handleLogin = async function(e) {
+      e.preventDefault();
+      const uname = document.getElementById('login-username').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value.trim();
+      const role = document.getElementById('login-role').value;
+      const hashedInput = await hashPasswordSHA256(pass);
+
+      const found = window.APP.db.users.find(u => {
+        if (String(u.username).toLowerCase() !== uname) return false;
+        const stored = String(u.password || '');
+        return stored === hashedInput || stored === pass;
+      });
+      if (!found) { showToast('Username atau Password tidak valid!', 'error'); return; }
+      if (found.status === 'Nonaktif') { showToast('Akun Anda dinonaktifkan oleh Guru/Admin.', 'error'); return; }
+      if (found.role !== role) { showToast(`Akun ini terdaftar pada Portal ${found.role === 'guru' ? 'Guru / Admin' : 'Siswa MTs'}.`, 'error'); return; }
+      if (!String(found.password).startsWith('sha256:')) { found.password = hashedInput; persistDatabase(); }
+
+      window.APP.user = found;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      refreshIdentityHeader();
+
+      const menuStudio = document.getElementById('menu-studio');
+      const navCurLabel = document.getElementById('nav-label-curriculum');
+      if (found.role !== 'guru') {
+        menuStudio.classList.add('hidden');
+        navCurLabel.textContent = 'Peta Belajar (Kurikulum)';
+      } else {
+        menuStudio.classList.remove('hidden');
+        navCurLabel.textContent = 'Curriculum Builder';
+      }
+      showToast('Ahlan wa Sahlan, ' + (found.role === 'guru' ? getFormattedTeacherName(found) : found.nama) + '!');
+      navigate('dashboard');
+    };
+
+    window.logout = function() {
+      stopArabicAudio();
+      window.APP.user = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      showToast('Berhasil keluar dari akun.', 'info');
+    };
+
+    window.navigate = function(menu) {
+      window.APP.menu = menu;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.menu === menu) {
+          btn.classList.add('bg-emerald-600', 'text-white', 'shadow');
+          btn.classList.remove('text-emerald-100');
+        } else {
+          btn.classList.remove('bg-emerald-600', 'text-white', 'shadow');
+          btn.classList.add('text-emerald-100');
+        }
+      });
+      renderView();
+    };
+
+    window.renderView = function() {
+      const el = document.getElementById('view-container');
+      const titleEl = document.getElementById('page-title');
+      const subEl = document.getElementById('page-subtitle');
+      const isGuru = window.APP.user.role === 'guru';
+      const meta = {
+        dashboard: ['Dashboard Utama', 'Statistik pembelajaran & perkembangan belajar Bahasa Arab MTs'],
+        curriculum_builder: [isGuru ? 'Curriculum Builder (مَرْكَزُ تَطْوِيرِ الْمَنَاهِجِ)' : 'Peta Perjalanan Belajar (Learning Path)', isGuru ? 'Rancang kurikulum, unit, bab, dan hubungkan dengan Mufrodat, Nahwu, 4 Maharah & Kuis' : 'Ikuti rangkaian pembelajaran terstruktur yang telah disiapkan guru'],
+        studio: ['Konten Studio (Khusus Guru)', 'Kelola materi Nahwu Shorof, 4 Maharah ber-audio, Kuis & Story Corner'],
+        kelas: ['Kelas dan Siswa', 'Manajemen kelas VII, VIII, IX MTs serta kontrol penuh akun & password siswa'],
+        kurikulum: ['Pratinjau Kurikulum MTs', 'Daftar capaian pembelajaran Bahasa Arab Madrasah Tsanawiyah'],
+        mufrodat: ['Pusat Mufrodat & Kamus Terpadu', 'Kelola kosakata, kategori fleksibel tanpa batas, kamus dua arah & audio'],
+        nahwu: ['Pelajaran Nahwu & Shorof', 'Kaidah tata bahasa Arab & perubahan bentuk kata'],
+        maharah: ['4 Keterampilan Bahasa (Maharah)', 'Istima\', Kalam, Qira\'ah & Kitabah dilengkapi mesin audio otomatis'],
+        perpustakaan: ['Story Corner & Perpustakaan Digital', 'Galeri buku digital interaktif dan bacaan dwibahasa Arab-Indonesia'],
+        tugas: ['Tugas, Kuis & Game World', 'Latihan interaktif pilihan ganda, tebak arti, susun kalimat & penugasan'],
+        rekap: ['Rekap Hasil Belajar', 'Tabel nilai kuis dan tugas semua siswa dengan filter kelas & ekspor Excel (.csv)'],
+        pengaturan: ['Pengaturan Sistem & Profil Akun', 'Edit profil guru, foto, identitas madrasah, keamanan password & AI Tutor']
+      };
+      titleEl.textContent = meta[window.APP.menu][0];
+      subEl.textContent = meta[window.APP.menu][1];
+      switch (window.APP.menu) {
+        case 'dashboard': renderDashboard(el); break;
+        case 'curriculum_builder': renderCurriculumBuilder(el); break;
+        case 'studio': renderKontenStudio(el); break;
+        case 'kelas': renderKelasSiswa(el); break;
+        case 'kurikulum': renderKurikulum(el); break;
+        case 'mufrodat': renderMufrodat(el); break;
+        case 'nahwu': renderNahwuShorof(el); break;
+        case 'maharah': renderMaharah(el); break;
+        case 'perpustakaan': renderPerpustakaan(el); break;
+        case 'tugas': renderTugasKuisGame(el); break;
+        case 'rekap': renderRekap(el); break;
+        case 'pengaturan': renderPengaturan(el); break;
+      }
+    };
+
+    function renderDashboard(el) {
+      const db = window.APP.db;
+      const u = window.APP.user;
+      const isGuru = u.role === 'guru';
+      const displayName = isGuru ? getFormattedTeacherName(u) : u.nama;
+      const displayRole = isGuru ? (u.jabatan || 'Guru Bahasa Arab MTs') : `Siswa Kelas ${u.kelas} • ${db.settings.madrasah}`;
+      const avatarUrl = u.foto || getDefaultAvatar(u.nama, u.role);
+      const siswaList = db.users.filter(x => x.role === 'siswa');
+      const totalMateri = db.nahwuShorof.length + db.maharah.length;
+      const scores = isGuru ? db.scores : db.scores.filter(s => s.username === u.username);
+      const avgKuis = scores.length ? Math.round(scores.reduce((a, b) => a + (Number(b.skor) / (Number(b.max) || 100) * 100), 0) / scores.length) : 0;
+
+      el.innerHTML = `
+        <div class="glass-panel rounded-3xl p-6 md:p-8 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white relative overflow-hidden border border-amber-400/30">
+          <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+              <img src="${avatarUrl}" alt="${displayName}" class="w-16 h-16 md:w-20 md:h-20 rounded-2xl object-cover border-2 border-amber-400 shadow-xl bg-emerald-800 shrink-0">
+              <div>
+                <span class="px-3 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-extrabold border border-amber-400/30">✨ ${db.settings.tahunAjaran}</span>
+                <p class="text-xs text-emerald-200 mt-2">Assalamu'alaikum,</p>
+                <h2 class="text-xl md:text-2xl font-extrabold text-white leading-tight">${displayName}</h2>
+                <p class="text-xs font-bold text-amber-300 mt-0.5">${displayRole}</p>
+                ${u.deskripsi ? `<p class="text-xs text-emerald-100/80 mt-1.5 max-w-xl">${u.deskripsi}</p>` : ''}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="navigate('curriculum_builder')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 font-extrabold text-xs shadow-lg">🧭 ${isGuru ? 'Curriculum Builder' : 'Mulai Learning Path'}</button>
+              <button onclick="navigate('mufrodat')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/25">📚 Kamus (${db.mufrodat.length} Kata)</button>
+              ${isGuru ? `<button onclick="navigate('pengaturan')" class="px-4 py-2.5 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/40 text-emerald-100 font-bold text-xs border border-emerald-400/30">✏️ Edit Profil</button>` : ''}
+            </div>
+          </div>
+          <p class="relative z-10 text-xs text-emerald-100/90 mt-5 pt-4 border-t border-white/10">📢 <strong>Info Madrasah:</strong> ${db.settings.pengumuman}</p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-panel card-3d rounded-2xl p-5 border-b-4 border-emerald-600">
+            <p class="text-xs font-bold text-slate-500 uppercase">Jumlah Siswa</p>
+            <p class="text-3xl font-extrabold text-emerald-800 mt-1">${siswaList.length}</p>
+            <p class="text-xs text-emerald-600 mt-1">Akun Aktif MTs</p>
+          </div>
+          <div class="glass-panel card-3d rounded-2xl p-5 border-b-4 border-teal-600">
+            <p class="text-xs font-bold text-slate-500 uppercase">Bank Kosakata</p>
+            <p class="text-3xl font-extrabold text-teal-800 mt-1">${db.mufrodat.length}</p>
+            <p class="text-xs text-teal-600 mt-1">${db.mufrodatCategories.length} Kategori Fleksibel</p>
+          </div>
+          <div class="glass-panel card-3d rounded-2xl p-5 border-b-4 border-amber-500">
+            <p class="text-xs font-bold text-slate-500 uppercase">Program Kurikulum</p>
+            <p class="text-3xl font-extrabold text-amber-700 mt-1">${db.curricula.length}</p>
+            <p class="text-xs text-amber-600 mt-1">${totalMateri} Materi Terintegrasi</p>
+          </div>
+          <div class="glass-panel card-3d rounded-2xl p-5 border-b-4 border-indigo-600">
+            <p class="text-xs font-bold text-slate-500 uppercase">Rata-Rata Nilai</p>
+            <p class="text-3xl font-extrabold text-indigo-800 mt-1">${avgKuis}%</p>
+            <p class="text-xs text-indigo-600 mt-1">Dari ${scores.length} catatan nilai</p>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6">
+          <h3 class="font-extrabold text-base text-emerald-950 mb-4">📈 Grafik Perkembangan Penguasaan Kompetensi</h3>
+          <div class="space-y-3 text-xs">
+            ${[
+              { label: 'Mufrodat & Kosakata Kamus', pct: Math.min(100, Math.round((db.mufrodat.length / 40) * 100)), color: 'bg-emerald-600' },
+              { label: 'Pemahaman Nahwu & Shorof', pct: 88, color: 'bg-teal-600' },
+              { label: '4 Maharah (Istima\', Kalam, Qira\'ah, Kitabah)', pct: 85, color: 'bg-amber-500' },
+              { label: 'Capaian Rata-Rata Evaluasi Belajar', pct: avgKuis || 80, color: 'bg-indigo-600' }
+            ].map(bar => `
+              <div>
+                <div class="flex justify-between font-bold text-slate-700 mb-1"><span>${bar.label}</span><span>${bar.pct}%</span></div>
+                <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden"><div class="${bar.color} h-full rounded-full transition-all duration-700" style="width:${bar.pct}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCurriculumBuilder(el) {
+      const isGuru = window.APP.user.role === 'guru';
+      const curricula = window.APP.db.curricula || [];
+      const activeCurricula = isGuru ? curricula : curricula.filter(c => c.aktif);
+      if (!activeCurricula.find(c => c.id === window.APP.filters.selectedCurId) && activeCurricula.length > 0) {
+        window.APP.filters.selectedCurId = activeCurricula[0].id;
+      }
+      const selectedCur = activeCurricula.find(c => c.id === window.APP.filters.selectedCurId);
+
+      if (!isGuru) {
+        const completed = window.APP.user.completedNodes || [];
+        if (!selectedCur) {
+          el.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-center text-sm font-bold text-slate-600">Belum ada kurikulum aktif yang dipublikasikan oleh Guru.</div>`;
+          return;
+        }
+        const allNodes = (selectedCur.units || []).flatMap(u => u.nodes || []);
+        const doneCount = allNodes.filter(n => completed.includes(n.id)).length;
+        const pct = allNodes.length ? Math.round((doneCount / allNodes.length) * 100) : 0;
+
+        el.innerHTML = `
+          <div class="glass-panel rounded-3xl p-6 bg-gradient-to-r from-emerald-900 to-teal-900 text-white">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold">${selectedCur.kelas} • Semester ${selectedCur.semester}</span>
+                <h2 class="text-xl md:text-2xl font-extrabold mt-2">${selectedCur.nama}</h2>
+                <p class="text-xs text-emerald-100 mt-1 max-w-2xl">${selectedCur.deskripsi}</p>
+              </div>
+              <div class="bg-white/10 p-4 rounded-2xl border border-white/20 text-center min-w-[140px]">
+                <p class="text-[11px] uppercase text-amber-300 font-bold">Progres Belajar</p>
+                <p class="text-3xl font-extrabold mt-1">${pct}%</p>
+                <p class="text-[11px] text-emerald-200">${doneCount}/${allNodes.length} Langkah Selesai</p>
+              </div>
+            </div>
+            ${activeCurricula.length > 1 ? `<div class="mt-4 flex flex-wrap gap-2">${activeCurricula.map(c => `<button onclick="window.APP.filters.selectedCurId='${c.id}'; renderView()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${c.id === selectedCur.id ? 'bg-amber-400 text-emerald-950' : 'bg-white/15 text-white'}">${c.nama}</button>`).join('')}</div>` : ''}
+          </div>
+          <div class="space-y-6">
+            ${(selectedCur.units || []).map((unit, uIdx) => `
+              <div class="glass-panel rounded-3xl p-6 border-l-4 border-emerald-600">
+                <div class="mb-4"><span class="text-xs font-extrabold text-emerald-700 uppercase">Unit ${uIdx + 1} • ${unit.bab || ''}</span><h3 class="text-lg font-extrabold text-emerald-950">${unit.judul}</h3><p class="text-xs text-slate-600">${unit.deskripsi || ''}</p></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+                  ${(unit.nodes || []).map((node, nIdx) => {
+                    const isDone = completed.includes(node.id);
+                    return `
+                      <div class="p-4 rounded-2xl border-2 ${isDone ? 'bg-emerald-50/90 border-emerald-500' : 'bg-white border-slate-200'} flex flex-col justify-between card-3d">
+                        <div>
+                          <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isDone ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900'}">${nIdx + 1}. ${node.tipe} • ${node.level || 'Wajib'}</span>
+                            <span class="text-sm">${isDone ? '✅' : '⏳'}</span>
+                          </div>
+                          <h4 class="font-extrabold text-sm text-slate-900">${node.judul}</h4>
+                        </div>
+                        <div class="mt-4 flex gap-2">
+                          <button onclick="openCurriculumNode('${node.tipe}', '${(node.refId || '').replace(/'/g, "\\'")}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Buka Materi ➔</button>
+                          <button onclick="toggleStudentNodeComplete('${node.id}')" class="px-3 py-2 rounded-xl ${isDone ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-100 hover:bg-emerald-100 text-slate-700'} text-xs font-bold">${isDone ? 'Selesai' : 'Tandai'}</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      el.innerHTML = `
+        <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold text-emerald-950">Kurikulum Terpilih:</span>
+            <select onchange="window.APP.filters.selectedCurId=this.value; renderView()" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-300 text-xs font-extrabold text-emerald-900">
+              ${curricula.map(c => `<option value="${c.id}" ${selectedCur && c.id === selectedCur.id ? 'selected' : ''}>${c.nama} (${c.aktif ? 'AKTIF' : 'Nonaktif'})</option>`).join('')}
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${selectedCur ? `
+              <button onclick="toggleCurriculumActive('${selectedCur.id}')" class="px-3.5 py-2 rounded-xl ${selectedCur.aktif ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-800'} text-xs font-bold">${selectedCur.aktif ? '✅ Status: Aktif untuk Siswa' : '⚪ Aktifkan Kurikulum'}</button>
+              <button onclick="duplicateCurriculum('${selectedCur.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 text-emerald-950 text-xs font-extrabold">📋 Gandakan</button>
+              ${curricula.length > 1 ? `<button onclick="deleteCurriculum('${selectedCur.id}')" class="px-3.5 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">🗑️ Hapus</button>` : ''}
+            ` : ''}
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form onsubmit="createNewCurriculum(event)" class="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-3 h-fit">
+            <h3 class="font-extrabold text-base text-emerald-950 border-b border-emerald-100 pb-2">🧭 Buat Program Kurikulum Baru</h3>
+            <input name="nama" required placeholder="Nama Kurikulum (mis: Bahasa Arab Kelas VIII KMA)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">
+            <textarea name="deskripsi" rows="2" required placeholder="Deskripsi program pembelajaran..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+            <div class="grid grid-cols-2 gap-2.5">
+              <input name="jenjang" value="Madrasah Tsanawiyah (MTs)" required class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+              <select name="kelas" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option>Kelas VII</option><option>Kelas VIII</option><option>Kelas IX</option><option>Semua Kelas</option></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <select name="semester" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option>Ganjil</option><option>Genap</option></select>
+              <input name="tahunAjaran" value="2026/2027" required class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+            </div>
+            <input name="tujuan" required placeholder="Tujuan Pembelajaran (TP)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+            <input name="capaian" required placeholder="Capaian Pembelajaran (CP)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+            <input name="kompetensi" required placeholder="Kompetensi yang ingin dicapai" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 text-white text-xs font-extrabold shadow">+ Buat Kurikulum Baru</button>
+          </form>
+          <div class="lg:col-span-7 space-y-5">
+            ${selectedCur ? `
+              <div class="glass-panel rounded-3xl p-6 space-y-4">
+                <div class="border-b border-emerald-100 pb-3">
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-extrabold">${selectedCur.jenjang} • ${selectedCur.kelas} • Semester ${selectedCur.semester}</span>
+                  <h3 class="font-extrabold text-lg text-emerald-950 mt-1">${selectedCur.nama}</h3>
+                  <p class="text-xs text-slate-600 mt-1">${selectedCur.deskripsi}</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 text-[11px] bg-emerald-50/80 p-3 rounded-2xl">
+                    <p><strong>Tujuan:</strong> ${selectedCur.tujuan}</p><p><strong>Capaian:</strong> ${selectedCur.capaian}</p>
+                  </div>
+                </div>
+                <form onsubmit="addUnitToCurriculum(event, '${selectedCur.id}')" class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2.5">
+                  <p class="text-xs font-extrabold text-amber-950">+ Tambah Unit / Bab Pembelajaran Baru</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input name="judul" required placeholder="Judul Unit (mis: Unit 3: السَّاعَةُ)" class="px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold">
+                    <input name="bab" required placeholder="Bab & Tema (mis: Bab 3 • Waktu)" class="px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs">
+                  </div>
+                  <input name="deskripsi" placeholder="Deskripsi singkat unit..." class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs">
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-extrabold">Tambahkan Unit</button>
+                </form>
+                <div class="space-y-4">
+                  ${(selectedCur.units || []).map((unit, uIdx) => `
+                    <div class="p-4 rounded-2xl bg-white border border-emerald-200 shadow-sm space-y-3">
+                      <div class="flex items-center justify-between gap-2">
+                        <div><span class="text-[10px] font-extrabold uppercase text-emerald-700">${unit.bab}</span><h4 class="font-extrabold text-sm text-emerald-950">${unit.judul}</h4></div>
+                        <div class="flex gap-1">
+                          ${uIdx > 0 ? `<button onclick="moveUnitOrder('${selectedCur.id}', ${uIdx}, -1)" class="px-2 py-1 rounded bg-slate-100 text-xs">⬆️</button>` : ''}
+                          ${uIdx < selectedCur.units.length - 1 ? `<button onclick="moveUnitOrder('${selectedCur.id}', ${uIdx}, 1)" class="px-2 py-1 rounded bg-slate-100 text-xs">⬇️</button>` : ''}
+                          <button onclick="deleteUnitFromCurriculum('${selectedCur.id}', '${unit.id}')" class="px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold">🗑️</button>
+                        </div>
+                      </div>
+                      <div class="space-y-1.5">
+                        ${(unit.nodes || []).map(node => `
+                          <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 text-xs">
+                            <div><span class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-bold mr-1.5">${node.tipe}</span><span class="font-bold text-slate-800">${node.judul}</span><span class="text-[10px] text-slate-500 ml-1">(${node.level} • ${node.wajib ? 'Wajib' : 'Tambahan'})</span></div>
+                            <button onclick="deleteNodeFromUnit('${selectedCur.id}', '${unit.id}', '${node.id}')" class="text-rose-600 font-bold px-2">✕</button>
+                          </div>
+                        `).join('')}
+                      </div>
+                      <form onsubmit="addNodeToUnit(event, '${selectedCur.id}', '${unit.id}')" class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                        <select name="tipe" class="sm:col-span-3 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold">
+                          <option value="Mufrodat">Mufrodat</option><option value="Nahwu">Nahwu & Sharaf</option><option value="Istima">Istima'</option>
+                          <option value="Kalam">Kalam</option><option value="Qiraah">Qira'ah</option><option value="Kitabah">Kitabah</option>
+                          <option value="Kuis">Kuis & Evaluasi</option><option value="StoryBook">Story Corner</option><option value="Game">Game World</option>
+                        </select>
+                        <input name="judul" required placeholder="Nama Materi / Aktivitas..." class="sm:col-span-4 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs">
+                        <select name="level" class="sm:col-span-2 px-2 py-1.5 rounded-xl border border-slate-200 text-xs"><option>Dasar</option><option>Menengah</option><option>Lanjut</option></select>
+                        <select name="wajib" class="sm:col-span-2 px-2 py-1.5 rounded-xl border border-slate-200 text-xs"><option value="true">Wajib</option><option value="false">Tambahan</option></select>
+                        <button type="submit" class="sm:col-span-1 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">+</button>
+                      </form>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    window.createNewCurriculum = function(e) { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target).entries()); const newCur = { id: 'CUR-' + Date.now().toString().slice(-4), ...fd, aktif: true, dibuatOleh: getFormattedTeacherName(window.APP.user), units: [] }; window.APP.db.curricula.push(newCur); window.APP.filters.selectedCurId = newCur.id; persistDatabase(); showToast('Kurikulum baru berhasil dibuat!'); e.target.reset(); renderView(); };
+    window.toggleCurriculumActive = function(curId) { const c = window.APP.db.curricula.find(x => x.id === curId); if (c) { c.aktif = !c.aktif; persistDatabase(); showToast(c.aktif ? 'Kurikulum diaktifkan untuk siswa.' : 'Kurikulum dinonaktifkan.', 'info'); renderView(); } };
+    window.duplicateCurriculum = function(curId) { const c = window.APP.db.curricula.find(x => x.id === curId); if (!c) return; const copy = JSON.parse(JSON.stringify(c)); copy.id = 'CUR-' + Date.now().toString().slice(-4); copy.nama = c.nama + ' (Salinan)'; window.APP.db.curricula.push(copy); window.APP.filters.selectedCurId = copy.id; persistDatabase(); showToast('Kurikulum berhasil digandakan!'); renderView(); };
+    window.deleteCurriculum = function(curId) { window.APP.db.curricula = window.APP.db.curricula.filter(x => x.id !== curId); persistDatabase(); showToast('Kurikulum dihapus.', 'info'); renderView(); };
+    window.addUnitToCurriculum = function(e, curId) { e.preventDefault(); const c = window.APP.db.curricula.find(x => x.id === curId); if (!c) return; const fd = Object.fromEntries(new FormData(e.target).entries()); if (!c.units) c.units = []; c.units.push({ id: 'UNIT-' + Date.now().toString().slice(-4), urutan: c.units.length + 1, judul: fd.judul, bab: fd.bab, deskripsi: fd.deskripsi, nodes: [] }); persistDatabase(); showToast('Unit pembelajaran berhasil ditambahkan!'); renderView(); };
+    window.moveUnitOrder = function(curId, idx, dir) { const c = window.APP.db.curricula.find(x => x.id === curId); if (!c || !c.units) return; const target = idx + dir; if (target < 0 || target >= c.units.length) return; const temp = c.units[idx]; c.units[idx] = c.units[target]; c.units[target] = temp; persistDatabase(); renderView(); };
+    window.deleteUnitFromCurriculum = function(curId, unitId) { const c = window.APP.db.curricula.find(x => x.id === curId); if (!c) return; c.units = (c.units || []).filter(u => u.id !== unitId); persistDatabase(); renderView(); };
+    window.addNodeToUnit = function(e, curId, unitId) { e.preventDefault(); const c = window.APP.db.curricula.find(x => x.id === curId); const u = c?.units?.find(x => x.id === unitId); if (!u) return; const fd = Object.fromEntries(new FormData(e.target).entries()); if (!u.nodes) u.nodes = []; u.nodes.push({ id: 'NODE-' + Date.now().toString().slice(-4), tipe: fd.tipe, judul: fd.judul, level: fd.level, wajib: fd.wajib === 'true', refId: fd.tipe }); persistDatabase(); showToast('Materi berhasil dihubungkan ke unit kurikulum!'); renderView(); };
+    window.deleteNodeFromUnit = function(curId, unitId, nodeId) { const c = window.APP.db.curricula.find(x => x.id === curId); const u = c?.units?.find(x => x.id === unitId); if (!u) return; u.nodes = (u.nodes || []).filter(n => n.id !== nodeId); persistDatabase(); renderView(); };
+    window.openCurriculumNode = function(tipe, refId) {
+      if (tipe === 'Mufrodat') { if (refId && window.APP.db.mufrodatCategories.includes(refId)) window.APP.filters.mufKat = refId; navigate('mufrodat'); }
+      else if (tipe === 'Nahwu') navigate('nahwu');
+      else if (['Istima', 'Kalam', 'Qiraah', 'Kitabah'].includes(tipe)) { window.APP.filters.maharahTab = tipe; navigate('maharah'); }
+      else if (tipe === 'StoryBook') navigate('perpustakaan');
+      else if (tipe === 'Game') startMufrodatGame();
+      else navigate('tugas');
+    };
+    window.toggleStudentNodeComplete = function(nodeId) {
+      const u = window.APP.db.users.find(x => x.id === window.APP.user.id);
+      if (!u) return;
+      if (!Array.isArray(u.completedNodes)) u.completedNodes = [];
+      if (u.completedNodes.includes(nodeId)) u.completedNodes = u.completedNodes.filter(id => id !== nodeId);
+      else { u.completedNodes.push(nodeId); showToast('أَحْسَنْتَ! Progres belajar diperbarui.'); }
+      window.APP.user = u; persistDatabase(); renderView();
+    };
+
+    function renderMufrodat(el) {
+      const all = window.APP.db.mufrodat || [];
+      const categories = window.APP.db.mufrodatCategories || [];
+      const isGuru = window.APP.user.role === 'guru';
+      const activeTab = window.APP.filters.mufTab || 'mufrodat';
+      let filtered = all.filter(m => {
+        const q = window.APP.filters.mufSearch.toLowerCase();
+        const matchQ = !q || (m.arab && m.arab.includes(window.APP.filters.mufSearch)) || (m.latin && m.latin.toLowerCase().includes(q)) || (m.arti && m.arti.toLowerCase().includes(q)) || (m.tema && m.tema.toLowerCase().includes(q));
+        const matchKls = window.APP.filters.mufKelas === 'Semua' || m.kelas === window.APP.filters.mufKelas;
+        const matchCat = window.APP.filters.mufKat === 'Semua' || m.kategori === window.APP.filters.mufKat;
+        return matchQ && matchKls && matchCat;
+      });
+      if (window.APP.filters.mufSort === 'arab') filtered = [...filtered].sort((a, b) => a.arab.localeCompare(b.arab, 'ar'));
+      else if (window.APP.filters.mufSort === 'indo') filtered = [...filtered].sort((a, b) => a.arti.localeCompare(b.arti, 'id'));
+
+      el.innerHTML = `
+        <datalist id="kategori-datalist">${categories.map(c => `<option value="${c}">`).join('')}</datalist>
+        <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="window.APP.filters.mufTab='mufrodat'; renderView()" class="px-4 py-2 rounded-xl text-xs font-extrabold ${activeTab === 'mufrodat' ? 'bg-emerald-700 text-white shadow' : 'bg-white text-slate-700'}">📚 Daftar Mufrodat (${all.length})</button>
+            <button onclick="window.APP.filters.mufTab='kamus'; renderView()" class="px-4 py-2 rounded-xl text-xs font-extrabold ${activeTab === 'kamus' ? 'bg-teal-700 text-white shadow' : 'bg-white text-slate-700'}">🔍 Kamus Arab ↔ Indonesia</button>
+            ${isGuru ? `<button onclick="window.APP.filters.mufTab='kategori'; renderView()" class="px-4 py-2 rounded-xl text-xs font-extrabold ${activeTab === 'kategori' ? 'bg-amber-500 text-emerald-950 shadow' : 'bg-amber-50 text-amber-900 border border-amber-200'}">⚙️ Tambah Kosakata & Kelola Kategori (${categories.length})</button>` : ''}
+          </div>
+          <button onclick="startMufrodatGame()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-extrabold shadow">🎯 Game Tebak Arti Mufrodat</button>
+        </div>
+        ${activeTab === 'kategori' && isGuru ? `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <form onsubmit="addMufrodatHandler(event)" class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-3">
+              <h3 class="font-extrabold text-base text-emerald-950 border-b border-emerald-100 pb-2">➕ Tambah Kosakata Baru (Otomatis Terhubung ke Kamus)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input name="arab" required placeholder="1. Tulisan Arab Berharakat *" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-base font-arab">
+                <input name="latin" required placeholder="2. Transliterasi Latin *" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input name="arti" required placeholder="3. Arti Bahasa Indonesia *" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
+                <input name="kategori" list="kategori-datalist" required placeholder="4. Pilih atau ketik kategori baru *" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input name="tema" placeholder="5. Tema pembelajaran" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+                <select name="kelas" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option>Kelas VII</option><option>Kelas VIII</option><option>Kelas IX</option></select>
+                <input name="gambar" placeholder="Ilustrasi Emoji / URL Gambar" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+              </div>
+              <input name="contohArab" placeholder="6. Contoh kalimat Bahasa Arab berharakat..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-arab">
+              <input name="contohIndo" placeholder="7. Terjemahan contoh kalimat..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+              <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow">💾 Simpan Kosakata ke Database</button>
+            </form>
+            <div class="lg:col-span-5 space-y-5">
+              <div class="glass-panel rounded-3xl p-6 space-y-3">
+                <h3 class="font-extrabold text-sm text-emerald-950">🏷️ Manajemen Kategori Fleksibel (Tanpa Batas)</h3>
+                <form onsubmit="addCategoryHandler(event)" class="flex gap-2">
+                  <input name="newCat" required placeholder="Nama kategori baru (mis: الرِّيَاضَةُ (Olahraga))" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">+ Buat</button>
+                </form>
+                <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1">
+                  ${categories.map((cat, cIdx) => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 border border-emerald-100 text-xs">
+                      <span class="font-bold text-emerald-950 truncate">${cat}</span>
+                      <div class="flex gap-1 shrink-0">
+                        <button onclick="renameCategoryPrompt(${cIdx})" class="px-2 py-1 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">Ubah</button>
+                        <button onclick="deleteCategoryHandler(${cIdx})" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">Hapus</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <form onsubmit="bulkImportMufrodat(event)" class="glass-panel rounded-3xl p-6 space-y-2.5">
+                <h3 class="font-extrabold text-sm text-emerald-950">📥 Impor Kosakata Secara Massal</h3>
+                <p class="text-[11px] text-slate-500">Format per baris: <code>Arab | Latin | Arti | Kategori | Kelas</code></p>
+                <textarea name="bulkText" rows="3" required placeholder="قَلَمٌ | Qalamun | Pena | الْمَدْرَسَةُ (Sekolah) | Kelas VII&#10;كِتَابٌ | Kitaabun | Buku | الْمَدْرَسَةُ (Sekolah) | Kelas VII" class="w-full p-3 rounded-xl border border-slate-200 text-xs font-mono"></textarea>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 text-white text-xs font-extrabold">⚡ Impor Semua Kosakata Sekarang</button>
+              </form>
+            </div>
+          </div>
+        ` : activeTab === 'kamus' ? `
+          <div class="glass-panel rounded-3xl p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div><h3 class="font-extrabold text-base text-emerald-950">📖 Kamus Digital Arab ↔ Indonesia</h3><p class="text-xs text-slate-500">Terhubung otomatis dengan ${all.length} kosakata dari database Mufrodat.</p></div>
+              <div class="flex gap-1.5 bg-emerald-950/10 p-1 rounded-xl">
+                ${[{ id: 'all', lbl: 'Semua Arah' }, { id: 'ar-id', lbl: 'Arab ➔ Indonesia' }, { id: 'id-ar', lbl: 'Indonesia ➔ Arab' }].map(d => `<button onclick="window.APP.filters.kamusDir='${d.id}'; renderView()" class="px-3 py-1.5 rounded-lg text-xs font-bold ${window.APP.filters.kamusDir === d.id ? 'bg-emerald-700 text-white' : 'text-slate-700'}">${d.lbl}</button>`).join('')}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input type="text" value="${window.APP.filters.mufSearch}" oninput="window.APP.filters.mufSearch=this.value; renderView()" placeholder="${window.APP.filters.kamusDir === 'ar-id' ? 'Ketik kata Bahasa Arab...' : window.APP.filters.kamusDir === 'id-ar' ? 'Ketik arti Bahasa Indonesia...' : '🔍 Cari kata Arab, Latin, atau Arti...'}" class="md:col-span-2 px-4 py-3 rounded-xl bg-white border-2 border-emerald-300 focus:border-emerald-600 text-sm outline-none">
+              <select onchange="window.APP.filters.mufKat=this.value; renderView()" class="px-3.5 py-3 rounded-xl bg-white border border-emerald-200 text-xs font-bold">
+                <option value="Semua">Semua Kategori (${categories.length})</option>
+                ${categories.map(c => `<option value="${c}" ${window.APP.filters.mufKat === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="divide-y divide-emerald-100">
+              ${filtered.length === 0 ? `<p class="py-8 text-center text-xs text-slate-500">Kosakata tidak ditemukan di kamus.</p>` : filtered.map(m => `
+                <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-emerald-50/50 px-3 rounded-2xl transition-all">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold">${m.kategori}</span><span class="text-[11px] text-slate-500 font-semibold">${m.kelas} ${m.tema ? '• ' + m.tema : ''}</span></div>
+                    <p class="text-base font-extrabold text-slate-900">${m.arti} <span class="text-xs italic font-normal text-teal-700">(${m.latin})</span></p>
+                    ${m.contohArab ? `<p class="text-xs text-slate-600">Contoh: <span class="font-arab text-base text-emerald-950 mx-1">${m.contohArab}</span> — "${m.contohIndo || ''}"</p>` : ''}
+                  </div>
+                  <div class="flex items-center gap-3 self-end md:self-center">
+                    <p class="font-arab text-2xl md:text-3xl font-bold text-emerald-950">${m.arab}</p>
+                    <button onclick="speakArabic('${m.arab.replace(/'/g, "\\'")}')" class="w-10 h-10 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white flex items-center justify-center shadow shrink-0">🔊</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : `
+          <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <input type="text" value="${window.APP.filters.mufSearch}" oninput="window.APP.filters.mufSearch=this.value; renderView()" placeholder="🔍 Cari kosakata Arab, Latin, Tema, atau Arti..." class="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl bg-white border border-emerald-200 text-xs outline-none">
+            <select onchange="window.APP.filters.mufKat=this.value; renderView()" class="px-3 py-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold">
+              <option value="Semua">Semua Kategori</option>
+              ${categories.map(c => `<option value="${c}" ${window.APP.filters.mufKat === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+            <select onchange="window.APP.filters.mufKelas=this.value; renderView()" class="px-3 py-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold">
+              <option value="Semua" ${window.APP.filters.mufKelas === 'Semua' ? 'selected' : ''}>Semua Kelas</option>
+              <option value="Kelas VII" ${window.APP.filters.mufKelas === 'Kelas VII' ? 'selected' : ''}>Kelas VII</option>
+              <option value="Kelas VIII" ${window.APP.filters.mufKelas === 'Kelas VIII' ? 'selected' : ''}>Kelas VIII</option>
+              <option value="Kelas IX" ${window.APP.filters.mufKelas === 'Kelas IX' ? 'selected' : ''}>Kelas IX</option>
+            </select>
+            <select onchange="window.APP.filters.mufSort=this.value; renderView()" class="px-3 py-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold">
+              <option value="default" ${window.APP.filters.mufSort === 'default' ? 'selected' : ''}>Urutan: Terbaru</option>
+              <option value="arab" ${window.APP.filters.mufSort === 'arab' ? 'selected' : ''}>Abjad Arab (أ - ي)</option>
+              <option value="indo" ${window.APP.filters.mufSort === 'indo' ? 'selected' : ''}>Abjad Indonesia (A - Z)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filtered.map(m => `
+              <div class="glass-panel card-3d rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-bold truncate max-w-[180px]">${m.kategori}</span>
+                    <div class="flex gap-1.5 shrink-0">
+                      <button onclick="speakArabic('${m.arab.replace(/'/g, "\\'")}')" title="Dengarkan Pengucapan" class="w-8 h-8 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs flex items-center justify-center shadow">🔊</button>
+                      ${isGuru ? `<button onclick="openEditMufrodat('${m.id}')" title="Edit Kosakata" class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 text-xs flex items-center justify-center">✏️</button><button onclick="deleteDataItem('mufrodat', '${m.id}')" title="Hapus Kosakata" class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 text-xs flex items-center justify-center">🗑️</button>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 my-2"><span class="text-2xl">${m.gambar && !m.gambar.startsWith('http') ? m.gambar : '🌿'}</span><p class="font-arab text-3xl font-bold text-emerald-950 text-right">${m.arab}</p></div>
+                  <p class="text-xs italic font-semibold text-teal-700">${m.latin}</p>
+                  <p class="text-base font-extrabold text-slate-900 mt-0.5">${m.arti}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${m.kelas} ${m.tema ? '• Tema: ' + m.tema : ''}</p>
+                </div>
+                ${m.contohArab ? `<div class="mt-3 pt-3 border-t border-emerald-100 bg-emerald-50/70 p-3 rounded-xl"><div class="flex items-center justify-between mb-1"><span class="text-[10px] font-extrabold uppercase text-emerald-800">Contoh Kalimat</span><button onclick="speakArabic('${m.contohArab.replace(/'/g, "\\'")}')" class="text-[10px] font-bold text-emerald-700 hover:underline">🔊 Putar</button></div><p class="font-arab text-lg text-slate-900">${m.contohArab}</p><p class="text-[11px] text-slate-600 mt-0.5">"${m.contohIndo || ''}"</p></div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    window.addCategoryHandler = function(e) { e.preventDefault(); const val = e.target.newCat.value.trim(); if (!val) return; if (!window.APP.db.mufrodatCategories.includes(val)) { window.APP.db.mufrodatCategories.push(val); persistDatabase(); showToast('Kategori baru berhasil ditambahkan!'); } else { showToast('Kategori tersebut sudah ada.', 'info'); } e.target.reset(); renderView(); };
+    window.renameCategoryPrompt = function(idx) {
+      const oldName = window.APP.db.mufrodatCategories[idx];
+      const banner = document.createElement('div');
+      banner.className = 'fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4';
+      banner.innerHTML = `<div class="glass-panel rounded-2xl p-5 max-w-md w-full space-y-3"><h4 class="font-extrabold text-sm text-emerald-950">Ubah Nama Kategori</h4><input id="rename-cat-input" value="${oldName}" class="w-full px-3.5 py-2 rounded-xl border border-emerald-300 text-xs font-bold"><div class="flex justify-end gap-2"><button type="button" id="cancel-rename-cat" class="px-3.5 py-1.5 rounded-xl bg-slate-200 text-xs font-bold">Batal</button><button type="button" id="save-rename-cat" class="px-4 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan</button></div></div>`;
+      document.body.appendChild(banner);
+      banner.querySelector('#cancel-rename-cat').onclick = () => banner.remove();
+      banner.querySelector('#save-rename-cat').onclick = () => {
+        const newName = banner.querySelector('#rename-cat-input').value.trim();
+        if (newName && newName !== oldName) { window.APP.db.mufrodatCategories[idx] = newName; window.APP.db.mufrodat.forEach(m => { if (m.kategori === oldName) m.kategori = newName; }); persistDatabase(); showToast('Nama kategori diperbarui!'); }
+        banner.remove(); renderView();
+      };
+    };
+    window.deleteCategoryHandler = function(idx) { const removed = window.APP.db.mufrodatCategories.splice(idx, 1); persistDatabase(); showToast(`Kategori "${removed[0]}" dihapus dari daftar pilihan.`, 'info'); renderView(); };
+    window.bulkImportMufrodat = function(e) {
+      e.preventDefault();
+      const lines = e.target.bulkText.value.split('\n').map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach((line, i) => {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length >= 3) {
+          const kat = parts[3] || window.APP.db.mufrodatCategories[0];
+          if (!window.APP.db.mufrodatCategories.includes(kat)) window.APP.db.mufrodatCategories.push(kat);
+          window.APP.db.mufrodat.unshift({ id: 'M' + (Date.now() + i).toString().slice(-5), arab: parts[0], latin: parts[1], arti: parts[2], kategori: kat, kelas: parts[4] || 'Kelas VII', tema: 'Impor Massal', contohArab: '', contohIndo: '', gambar: '🌿' });
+          added++;
+        }
+      });
+      persistDatabase(); showToast(`Berhasil mengimpor ${added} kosakata baru!`); e.target.reset(); renderView();
+    };
+    window.openEditMufrodat = function(id) {
+      const m = window.APP.db.mufrodat.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('edit-muf-id').value = m.id; document.getElementById('edit-muf-arab').value = m.arab || '';
+      document.getElementById('edit-muf-latin').value = m.latin || ''; document.getElementById('edit-muf-arti').value = m.arti || '';
+      document.getElementById('edit-muf-kategori').value = m.kategori || ''; document.getElementById('edit-muf-tema').value = m.tema || '';
+      document.getElementById('edit-muf-kelas').value = m.kelas || 'Kelas VII'; document.getElementById('edit-muf-contoh').value = m.contohArab || '';
+      document.getElementById('edit-muf-arti-contoh').value = m.contohIndo || ''; document.getElementById('edit-muf-gambar').value = m.gambar || '';
+      document.getElementById('edit-mufrodat-modal').classList.remove('hidden');
+    };
+    window.saveEditMufrodat = function(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-muf-id').value;
+      const m = window.APP.db.mufrodat.find(x => x.id === id);
+      if (!m) return;
+      m.arab = document.getElementById('edit-muf-arab').value.trim(); m.latin = document.getElementById('edit-muf-latin').value.trim();
+      m.arti = document.getElementById('edit-muf-arti').value.trim(); m.kategori = document.getElementById('edit-muf-kategori').value.trim();
+      m.tema = document.getElementById('edit-muf-tema').value.trim(); m.kelas = document.getElementById('edit-muf-kelas').value;
+      m.contohArab = document.getElementById('edit-muf-contoh').value.trim(); m.contohIndo = document.getElementById('edit-muf-arti-contoh').value.trim();
+      m.gambar = document.getElementById('edit-muf-gambar').value.trim();
+      if (!window.APP.db.mufrodatCategories.includes(m.kategori)) window.APP.db.mufrodatCategories.push(m.kategori);
+      persistDatabase(); document.getElementById('edit-mufrodat-modal').classList.add('hidden'); showToast('Perubahan kosakata disimpan!'); renderView();
+    };
+
+    function renderMaharah(el) {
+      const skills = [{ id: 'Istima', label: '🎧 Istima\' (الاستماع)' }, { id: 'Kalam', label: '🗣️ Kalam (الكلام)' }, { id: 'Qiraah', label: '📖 Qira\'ah (القراءة)' }, { id: 'Kitabah', label: '✍️ Kitabah (الكتابة)' }];
+      const active = window.APP.filters.maharahTab;
+      const items = window.APP.db.maharah.filter(m => m.skill === active);
+      const isGuru = window.APP.user.role === 'guru';
+      const voices = window.APP.audio.voices || [];
+      el.innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          ${skills.map(s => `<button onclick="stopArabicAudio(); window.APP.filters.maharahTab='${s.id}'; renderView()" class="p-4 rounded-2xl font-extrabold text-xs text-left transition-all ${active === s.id ? 'bg-gradient-to-r from-emerald-800 to-teal-800 text-white shadow-lg ring-2 ring-amber-400' : 'glass-panel text-slate-800'}">${s.label}</button>`).join('')}
+        </div>
+        <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-emerald-300">
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="font-extrabold text-emerald-950">🎛️ Kontrol Audio Arab:</span>
+            <label class="flex items-center gap-1.5 font-bold text-slate-700">Kecepatan:
+              <select onchange="window.APP.audio.rate=parseFloat(this.value)" class="px-2.5 py-1 rounded-lg border border-emerald-200 bg-white font-bold">
+                <option value="0.65" ${window.APP.audio.rate === 0.65 ? 'selected' : ''}>0.65x (Lambat)</option>
+                <option value="0.85" ${window.APP.audio.rate === 0.85 ? 'selected' : ''}>0.85x (Normal MTs)</option>
+                <option value="1.0" ${window.APP.audio.rate === 1.0 ? 'selected' : ''}>1.0x (Cepat)</option>
+                <option value="1.2" ${window.APP.audio.rate === 1.2 ? 'selected' : ''}>1.2x (Fasih)</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer"><input type="checkbox" ${window.APP.audio.loop ? 'checked' : ''} onchange="window.APP.audio.loop=this.checked"><span>🔁 Putar Berulang (Loop)</span></label>
+            ${voices.length > 0 ? `<select onchange="window.APP.audio.voiceIdx=parseInt(this.value)" class="px-2.5 py-1 rounded-lg border border-emerald-200 bg-white text-[11px] max-w-[160px]">${voices.map((v, i) => `<option value="${i}" ${window.APP.audio.voiceIdx === i ? 'selected' : ''}>Suara: ${v.name}</option>`).join('')}</select>` : ''}
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="pauseResumeArabicAudio()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold">⏸️ Pause / Resume</button>
+            <button onclick="stopArabicAudio()" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-extrabold">⏹️ Stop</button>
+          </div>
+        </div>
+        <div class="space-y-5">
+          ${items.map(m => {
+            const lines = String(m.arab || '').split('\n').map(l => l.trim()).filter(Boolean);
+            return `
+              <div class="glass-panel rounded-3xl p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-extrabold text-lg text-emerald-950">${m.judul}</h3>
+                  <div class="flex flex-wrap gap-2">
+                    <button onclick="speakArabic(\`${m.arab.replace(/`/g, '')}\`)" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow">▶️ Play Audio Penuh</button>
+                    ${active === 'Kalam' ? `<button onclick="playKalamDialogue(\`${m.arab.replace(/`/g, '')}\`)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-extrabold shadow">🎭 Play Dialog Multi-Suara</button>` : ''}
+                    ${isGuru ? `<button onclick="deleteDataItem('maharah', '${m.id}')" class="px-3 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">🗑️</button>` : ''}
+                  </div>
+                </div>
+                <p class="text-xs text-emerald-900 font-semibold bg-emerald-50 px-3.5 py-2.5 rounded-xl border border-emerald-200">💡 ${m.instruksi}</p>
+                ${m.gambar ? `<img src="${m.gambar}" alt="${m.judul}" class="w-full max-h-64 object-cover rounded-2xl border border-emerald-200">` : ''}
+                <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+                  ${lines.map((line, lIdx) => `<div class="flex items-start justify-between gap-3 p-2.5 rounded-xl bg-white/80 hover:bg-white border border-amber-100"><button onclick="speakArabic(\`${line.replace(/`/g, '')}\`, { pitch: ${lIdx % 2 === 0 ? 0.96 : 1.15}, voiceOffset: ${lIdx} })" title="Putar baris/paragraf ini" class="w-8 h-8 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs flex items-center justify-center shrink-0 mt-1 shadow">🔊</button><p class="font-arab text-2xl text-slate-900 text-right flex-1">${line}</p></div>`).join('')}
+                </div>
+                <div class="p-4 rounded-2xl bg-white border border-slate-200 text-sm text-slate-700 whitespace-pre-line leading-relaxed">${m.indo}</div>
+                ${active === 'Kitabah' ? `<div class="p-4 rounded-2xl bg-emerald-50/90 border border-emerald-300 space-y-2.5"><label class="block text-xs font-extrabold text-emerald-950">✍️ Papan Latihan Menulis Arab (Kitabah) & Uji Pelafalan:</label><textarea id="kitabah-pad-${m.id}" dir="rtl" rows="2" placeholder="اُكْتُبْ جُمْلَتَكَ هُنَا..." class="w-full p-3 rounded-xl border border-emerald-300 font-arab text-xl bg-white"></textarea><button onclick="speakArabic(document.getElementById('kitabah-pad-${m.id}').value)" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">🔊 Dengarkan Hasil Tulisan Saya</button></div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderKontenStudio(el) {
+      if (window.APP.user.role !== 'guru') { el.innerHTML = `<div class="glass-panel rounded-2xl p-8 text-center font-bold text-rose-700">Menu Konten Studio hanya dapat diakses oleh Guru.</div>`; return; }
+      const categories = window.APP.db.mufrodatCategories || [];
+      el.innerHTML = `
+        <datalist id="kategori-datalist">${categories.map(c => `<option value="${c}">`).join('')}</datalist>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <form onsubmit="addMufrodatHandler(event)" class="glass-panel rounded-3xl p-6 space-y-3">
+            <h3 class="font-extrabold text-base text-emerald-950 border-b border-emerald-100 pb-2">📚 1. Tambah Kosakata Mufrodat & Kamus</h3>
+            <div class="grid grid-cols-2 gap-3"><input name="arab" required placeholder="Teks Arab berharakat" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-arab"><input name="latin" required placeholder="Transliterasi Latin" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"></div>
+            <div class="grid grid-cols-2 gap-3"><input name="arti" required placeholder="Arti Bahasa Indonesia" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"><input name="kategori" list="kategori-datalist" required placeholder="Kategori (pilih/ketik baru)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold"></div>
+            <div class="grid grid-cols-3 gap-2"><input name="tema" placeholder="Tema pembelajaran" class="px-3 py-2 rounded-xl border border-slate-200 text-xs"><select name="kelas" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option>Kelas VII</option><option>Kelas VIII</option><option>Kelas IX</option></select><input name="gambar" placeholder="Emoji / URL gambar" class="px-3 py-2 rounded-xl border border-slate-200 text-xs"></div>
+            <input name="contohArab" placeholder="Contoh kalimat Arab berharakat" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-arab">
+            <input name="contohIndo" placeholder="Terjemahan contoh kalimat" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">+ Simpan Kosakata</button>
+          </form>
+          <form onsubmit="addNahwuShorofHandler(event)" class="glass-panel rounded-3xl p-6 space-y-3">
+            <h3 class="font-extrabold text-base text-emerald-950 border-b border-emerald-100 pb-2">⚖️ 2. Tambah Materi Nahwu atau Shorof</h3>
+            <div class="grid grid-cols-2 gap-3"><select name="jenis" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold"><option value="Nahwu">Ilmu Nahwu</option><option value="Shorof">Ilmu Shorof</option></select><select name="kelas" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold"><option>Kelas VII</option><option>Kelas VIII</option><option>Kelas IX</option></select></div>
+            <input name="judul" required placeholder="Judul Materi (mis: Jumlah Fi'liyyah)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+            <input name="ringkasan" required placeholder="Ringkasan singkat materi" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+            <textarea name="arab" rows="2" required placeholder="Kaidah & Contoh Kalimat Arab..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-arab"></textarea>
+            <textarea name="indo" rows="2" required placeholder="Penjelasan Kaidah (Bahasa Indonesia)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">+ Publikasikan Materi Nahwu/Shorof</button>
+          </form>
+          <form onsubmit="addMaharahHandler(event)" class="glass-panel rounded-3xl p-6 space-y-3">
+            <h3 class="font-extrabold text-base text-emerald-950 border-b border-emerald-100 pb-2">🎙️ 3. Tambah Konten 4 Maharah (Audio Otomatis)</h3>
+            <div class="grid grid-cols-2 gap-3"><select name="skill" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold"><option value="Istima">Istima' (الاستماع)</option><option value="Kalam">Kalam (الكلام)</option><option value="Qiraah">Qira'ah (القراءة)</option><option value="Kitabah">Kitabah (الكتابة)</option></select><input name="judul" required placeholder="Judul Latihan Maharah" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs"></div>
+            <input name="instruksi" required placeholder="Instruksi belajar untuk siswa" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+            <textarea name="arab" rows="2" required placeholder="Teks Arab Berharakat (Pisahkan baris untuk dialog/paragraf)..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-arab"></textarea>
+            <textarea name="indo" rows="2" required placeholder="Terjemahan Bahasa Indonesia..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+            <input name="gambar" type="url" placeholder="URL Gambar Ilustrasi (opsional)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">+ Simpan Konten Maharah</button>
+          </form>
+          <form onsubmit="addBookHandler(event)" class="glass-panel rounded-3xl p-6 space-y-3">
+            <h3 class="font-extrabold text-base text-emerald-950 border-b border-emerald-100 pb-2">📖 4. Tambah Buku Online / Story Book</h3>
+            <div class="grid grid-cols-2 gap-3"><input name="judul" required placeholder="Judul Buku / Story Book" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs"><input name="penulis" required value="${getFormattedTeacherName(window.APP.user)}" placeholder="Nama Penulis" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs"></div>
+            <div class="grid grid-cols-3 gap-3"><select name="kategori" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option>Story Book</option><option>Buku Online</option><option>Qishah Islamiyah</option></select><select name="kelas" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option>Semua Kelas</option><option>Kelas VII</option><option>Kelas VIII</option><option>Kelas IX</option></select><input name="emoji" value="📗" placeholder="Emoji Sampul" class="px-3 py-2 rounded-xl border border-slate-200 text-xs text-center"></div>
+            <input name="deskripsi" required placeholder="Deskripsi singkat buku" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+            <textarea name="arab" rows="2" placeholder="Cuplikan teks cerita Arab (opsional)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-arab"></textarea>
+            <input name="indo" placeholder="Terjemahan cerita (opsional)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+            <input name="link" type="url" placeholder="Link Google Drive / Flipbook / PDF (https://...)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-extrabold">+ Tambahkan ke Story Corner</button>
+          </form>
+        </div>
+        <form onsubmit="addQuizHandler(event)" class="glass-panel rounded-3xl p-6 space-y-3">
+          <h3 class="font-extrabold text-base text-emerald-950 border-b border-emerald-100 pb-2">🎮 5. Tambah Soal Kuis / Susun Kalimat</h3>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <select name="tipe" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option value="Pilihan Ganda">Pilihan Ganda</option><option value="Susun Kalimat">Susun Kalimat</option></select>
+            <select name="kategori" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option>Mufrodat</option><option>Nahwu</option><option>Shorof</option><option>Kitabah</option></select>
+            <select name="kelas" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option>Kelas VII</option><option>Kelas VIII</option><option>Kelas IX</option></select>
+            <select name="jawaban" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-extrabold"><option value="A">Kunci: Opsi A</option><option value="B">Kunci: Opsi B</option><option value="C">Kunci: Opsi C</option><option value="D">Kunci: Opsi D</option></select>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><input name="arab" placeholder="Teks / Kata Acak Arab" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-arab"><input name="pertanyaan" required placeholder="Pertanyaan / Instruksi Soal" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs"></div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2"><input name="opsiA" required placeholder="Pilihan A" class="px-3 py-2 rounded-xl border border-slate-200 text-xs"><input name="opsiB" required placeholder="Pilihan B" class="px-3 py-2 rounded-xl border border-slate-200 text-xs"><input name="opsiC" required placeholder="Pilihan C" class="px-3 py-2 rounded-xl border border-slate-200 text-xs"><input name="opsiD" required placeholder="Pilihan D" class="px-3 py-2 rounded-xl border border-slate-200 text-xs"></div>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-extrabold">+ Simpan Soal ke Bank Kuis</button>
+        </form>
+      `;
+    }
+
+    window.addMufrodatHandler = function(e) { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target).entries()); fd.id = 'M' + Date.now().toString().slice(-4); if (fd.kategori && !window.APP.db.mufrodatCategories.includes(fd.kategori)) window.APP.db.mufrodatCategories.push(fd.kategori); window.APP.db.mufrodat.unshift(fd); persistDatabase(); showToast('Kosakata baru berhasil ditambahkan ke Mufrodat & Kamus!'); e.target.reset(); };
+    window.addNahwuShorofHandler = function(e) { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target).entries()); fd.id = 'NS-' + Date.now().toString().slice(-4); window.APP.db.nahwuShorof.push(fd); persistDatabase(); showToast('Materi Nahwu/Shorof berhasil dipublikasikan!'); e.target.reset(); };
+    window.addMaharahHandler = function(e) { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target).entries()); fd.id = 'MAH-' + Date.now().toString().slice(-4); window.APP.db.maharah.push(fd); persistDatabase(); showToast('Konten Maharah berhasil ditambahkan dengan audio otomatis!'); e.target.reset(); };
+    window.addBookHandler = function(e) { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target).entries()); fd.id = 'BK-' + Date.now().toString().slice(-4); fd.warna = 'from-emerald-700 to-teal-900'; window.APP.db.books.unshift(fd); persistDatabase(); showToast('Buku berhasil ditambahkan ke Perpustakaan Digital!'); e.target.reset(); };
+    window.addQuizHandler = function(e) { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target).entries()); fd.id = 'QZ-' + Date.now().toString().slice(-4); fd.poin = 20; window.APP.db.quizzes.push(fd); persistDatabase(); showToast('Soal kuis baru berhasil disimpan!'); e.target.reset(); };
+    window.deleteDataItem = function(collectionName, id) { window.APP.db[collectionName] = window.APP.db[collectionName].filter(item => item.id !== id); persistDatabase(); showToast('Data berhasil dihapus.', 'info'); renderView(); };
+
+    function renderKelasSiswa(el) {
+      const users = window.APP.db.users; const isGuru = window.APP.user.role === 'guru';
+      el.innerHTML = `
+        ${isGuru ? `
+          <form onsubmit="addUserHandler(event)" class="glass-panel rounded-3xl p-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-extrabold text-sm text-emerald-950">➕ Buat Akun Siswa / Guru Baru (Password Terenkripsi)</h3><span class="text-[11px] font-bold text-emerald-700">Guru memiliki otoritas penuh mengatur & mereset password siswa</span></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+              <input name="nama" required placeholder="Nama Lengkap" class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+              <input name="username" required placeholder="Username Login" class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+              <input name="password" required placeholder="Password Awal Siswa" class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+              <select name="role" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option value="siswa">Siswa MTs</option><option value="guru">Guru</option></select>
+              <select name="kelas" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option>VII-A</option><option>VII-B</option><option>VIII-A</option><option>VIII-B</option><option>IX-A</option><option>IX-B</option><option>Semua Kelas</option></select>
+              <button type="submit" class="py-2 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">Buat Akun</button>
+            </div>
+          </form>
+        ` : ''}
+        <div class="glass-panel rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-emerald-950 text-white"><tr><th class="p-3.5">Nama Lengkap</th><th class="p-3.5">Username</th><th class="p-3.5">Peran</th><th class="p-3.5">Kelas</th><th class="p-3.5">Status</th>${isGuru ? '<th class="p-3.5">Manajemen Password & Akun (Guru)</th>' : ''}</tr></thead>
+              <tbody class="divide-y divide-slate-200 bg-white/90">
+                ${users.map(u => `
+                  <tr class="hover:bg-emerald-50/70">
+                    <td class="p-3.5 font-bold text-slate-900">${u.role === 'guru' ? getFormattedTeacherName(u) : u.nama}</td>
+                    <td class="p-3.5 font-mono text-emerald-800 font-bold">${u.username}</td>
+                    <td class="p-3.5"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'guru' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${u.role}</span></td>
+                    <td class="p-3.5 font-semibold">${u.kelas}</td>
+                    <td class="p-3.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.status === 'Nonaktif' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">${u.status || 'Aktif'}</span></td>
+                    ${isGuru ? `<td class="p-3.5 flex flex-wrap gap-1.5">${u.role === 'siswa' ? `<button onclick="openChangeStudentPassword('${u.id}', '${u.nama.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold">🔑 Ubah Password</button><button onclick="resetStudentPasswordDefault('${u.id}')" class="px-2.5 py-1 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-900 font-bold">🔄 Reset (siswa123)</button><button onclick="toggleUserActiveStatus('${u.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">${u.status === 'Nonaktif' ? 'Aktifkan' : 'Nonaktifkan'}</button>` : '<span class="text-slate-400 italic">Akun Guru</span>'}${u.username !== 'admin' && u.id !== window.APP.user.id ? `<button onclick="deleteDataItem('users', '${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold">Hapus</button>` : ''}</td>` : ''}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.addUserHandler = async function(e) { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target).entries()); if (window.APP.db.users.some(u => u.username.toLowerCase() === fd.username.trim().toLowerCase())) { showToast('Username sudah dipakai!', 'error'); return; } fd.id = 'U-' + Date.now().toString().slice(-4); fd.nis = Date.now().toString().slice(-8); fd.status = 'Aktif'; fd.password = await hashPasswordSHA256(fd.password); window.APP.db.users.push(fd); persistDatabase(); showToast('Akun baru berhasil dibuat dengan password terenkripsi!'); e.target.reset(); renderView(); };
+    window.openChangeStudentPassword = function(userId, studentName) {
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4';
+      modal.innerHTML = `<div class="glass-panel rounded-2xl p-6 max-w-md w-full space-y-3"><h4 class="font-extrabold text-sm text-emerald-950">🔑 Tetapkan Password Baru untuk ${studentName}</h4><input id="new-student-pass-inp" type="text" required placeholder="Masukkan password baru siswa..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 text-xs font-bold"><div class="flex justify-end gap-2"><button type="button" id="btn-cancel-sp" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Batal</button><button type="button" id="btn-save-sp" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">Simpan Password</button></div></div>`;
+      document.body.appendChild(modal);
+      modal.querySelector('#btn-cancel-sp').onclick = () => modal.remove();
+      modal.querySelector('#btn-save-sp').onclick = async () => { const val = modal.querySelector('#new-student-pass-inp').value.trim(); if (!val) { showToast('Password tidak boleh kosong!', 'error'); return; } const u = window.APP.db.users.find(x => x.id === userId); if (u) { u.password = await hashPasswordSHA256(val); persistDatabase(); showToast(`Password ${studentName} berhasil diperbarui!`); } modal.remove(); };
+    };
+    window.resetStudentPasswordDefault = async function(userId) { const u = window.APP.db.users.find(x => x.id === userId); if (!u) return; u.password = await hashPasswordSHA256('siswa123'); persistDatabase(); showToast(`Password ${u.nama} berhasil direset menjadi: siswa123`, 'info'); };
+    window.toggleUserActiveStatus = function(userId) { const u = window.APP.db.users.find(x => x.id === userId); if (!u) return; u.status = u.status === 'Nonaktif' ? 'Aktif' : 'Nonaktif'; persistDatabase(); showToast(`Status akun ${u.nama}: ${u.status}`, 'info'); renderView(); };
+
+    function renderKurikulum(el) {
+      const bab = [
+        { kls: 'Kelas VII MTs', judul: 'Semester 1 & 2: Fondasi Komunikasi & Lingkungan', items: ['Bab 1: التَّعَارُفُ (Perkenalan & Profesi Madrasah)', 'Bab 2: الْمَرَافِقُ الْمَدْرَسِيَّةُ (Fasilitas Sekolah)', 'Bab 3: الْأَدَوَاتُ الْمَدْرَسِيَّةُ (Peralatan Belajar)', 'Bab 4: الْعُنْوَانُ وَالْأَلْوَانُ (Alamat & Warna-Warna Alam)'] },
+        { kls: 'Kelas VIII MTs', judul: 'Semester 1 & 2: Aktivitas Harian, Hobi & Kesehatan', items: ['Bab 1: السَّاعَةُ (Jam & Pembagian Waktu)', 'Bab 2: يَوْمِيَّاتُنَا (Keseharian di Rumah & Madrasah)', 'Bab 3: الْهِوَايَةُ وَالرِّيَاضَةُ (Hobi dan Olahraga)', 'Bab 4: الْمِهْنَةُ وَعِيَادَةُ الْمَرِيْضِ (Profesi & Kesehatan)'] },
+        { kls: 'Kelas IX MTs', judul: 'Semester 1 & 2: Peradaban Islam & Kelestarian Alam', items: ['Bab 1: رَأْسُ السَّنَةِ الْهِجْرِيَّةِ (Tahun Baru Hijriah)', 'Bab 2: الْحَفْلُ بِمَوْلِدِ الرَّسُوْلِ ﷺ (Maulid Nabi SAW)', 'Bab 3: نُزُوْلُ الْقُرْآنِ وَالْعِيْدَانِ (Nuzulul Qur\'an & Hari Raya)', 'Bab 4: جَمَالُ الطَّبِيْعَةِ وَحِفْظُ الْبِيْئَةِ (Keindahan Alam & Lingkungan)'] }
+      ];
+      el.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">${bab.map(b => `<div class="glass-panel card-3d rounded-3xl p-6 flex flex-col justify-between border-t-4 border-emerald-600"><div><span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">${b.kls}</span><h3 class="font-extrabold text-base text-slate-900 mt-3">${b.judul}</h3><ul class="mt-4 space-y-2.5 text-xs text-slate-700">${b.items.map(i => `<li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">🌿</span><span>${i}</span></li>`).join('')}</ul></div><button onclick="navigate('curriculum_builder')" class="mt-6 w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Buka Jalur Pembelajaran ➔</button></div>`).join('')}</div>`;
+    }
+
+    function renderNahwuShorof(el) {
+      const list = window.APP.db.nahwuShorof.filter(n => window.APP.filters.nsJenis === 'Semua' || n.jenis === window.APP.filters.nsJenis);
+      el.innerHTML = `
+        <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex gap-2">${['Semua', 'Nahwu', 'Shorof'].map(j => `<button onclick="window.APP.filters.nsJenis='${j}'; renderView()" class="px-4 py-2 rounded-xl text-xs font-extrabold ${window.APP.filters.nsJenis === j ? 'bg-emerald-700 text-white shadow' : 'bg-white text-slate-700'}">${j === 'Semua' ? 'Semua Kaidah' : 'Ilmu ' + j}</button>`).join('')}</div>
+          ${window.APP.user.role === 'guru' ? `<button onclick="navigate('studio')" class="px-4 py-2 rounded-xl bg-amber-500 text-emerald-950 text-xs font-extrabold">+ Tambah Materi Nahwu/Shorof</button>` : ''}
+        </div>
+        <div class="space-y-5">
+          ${list.map(m => `
+            <div class="glass-panel rounded-3xl p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex gap-2"><span class="px-3 py-1 rounded-full ${m.jenis === 'Nahwu' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'} text-xs font-extrabold">${m.jenis}</span><span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">${m.kelas}</span></div>
+                <div class="flex gap-2"><button onclick="speakArabic(\`${m.arab.replace(/`/g, '')}\`)" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">🔊 Dengarkan Arab</button>${window.APP.user.role === 'guru' ? `<button onclick="deleteDataItem('nahwuShorof', '${m.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">🗑️</button>` : ''}</div>
+              </div>
+              <h3 class="text-lg font-extrabold text-emerald-950">${m.judul}</h3><p class="text-xs text-slate-500 mb-4">${m.ringkasan}</p>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200"><p class="text-[10px] font-extrabold uppercase text-emerald-800 mb-1">الْقَاعِدَةُ وَالْأَمْثِلَةُ</p><div class="font-arab text-xl text-slate-900 whitespace-pre-line">${m.arab}</div></div>
+                <div class="p-4 rounded-2xl bg-white border border-slate-200 text-sm text-slate-700 whitespace-pre-line leading-relaxed">${m.indo}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderPerpustakaan(el) {
+      const books = window.APP.db.books;
+      el.innerHTML = `
+        <div class="glass-panel rounded-2xl p-4 flex items-center justify-between"><p class="text-xs font-bold text-slate-700">Story Corner & Perpustakaan Digital 3D (${books.length} Koleksi Buku)</p>${window.APP.user.role === 'guru' ? `<button onclick="navigate('studio')" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">+ Tambah Buku Baru</button>` : ''}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          ${books.map((b, i) => `
+            <div class="glass-panel book-spine rounded-3xl overflow-hidden flex flex-col justify-between">
+              <div><div class="h-36 bg-gradient-to-br ${b.warna || 'from-emerald-700 to-teal-900'} flex items-center justify-center text-6xl relative"><span>${b.emoji || '📖'}</span><span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/20 text-white text-[10px] font-bold">${b.kategori} • ${b.kelas}</span></div><div class="p-5"><h3 class="font-extrabold text-base text-slate-900">${b.judul}</h3><p class="text-xs text-emerald-700 font-semibold mt-0.5">Oleh: ${b.penulis}</p><p class="text-xs text-slate-600 mt-2 leading-relaxed">${b.deskripsi}</p></div></div>
+              <div class="p-5 pt-0 flex gap-2"><button onclick="openBookModal(${i})" class="flex-1 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow">📖 Buka & Baca Buku</button>${window.APP.user.role === 'guru' ? `<button onclick="deleteDataItem('books', '${b.id}')" class="px-3 py-2.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">🗑️</button>` : ''}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    window.openBookModal = function(idx) {
+      const b = window.APP.db.books[idx];
+      document.getElementById('sb-modal-cat').textContent = b.kategori + ' • ' + b.kelas;
+      document.getElementById('sb-modal-title').textContent = b.judul;
+      document.getElementById('sb-modal-author').textContent = 'Penulis: ' + b.penulis;
+      document.getElementById('sb-modal-desc').textContent = b.deskripsi;
+      const arabBox = document.getElementById('sb-arab-box'), indoBox = document.getElementById('sb-indo-box'), speakBtn = document.getElementById('sb-speak-btn');
+      if (b.arab) { arabBox.classList.remove('hidden'); document.getElementById('sb-modal-arab').textContent = b.arab; speakBtn.onclick = () => speakArabic(b.arab); speakBtn.classList.remove('hidden'); }
+      else { arabBox.classList.add('hidden'); speakBtn.classList.add('hidden'); }
+      if (b.indo) { indoBox.classList.remove('hidden'); indoBox.textContent = b.indo; } else indoBox.classList.add('hidden');
+      const linkEl = document.getElementById('sb-modal-link');
+      if (b.link) { linkEl.href = b.link; linkEl.classList.remove('hidden'); } else linkEl.classList.add('hidden');
+      document.getElementById('storybook-modal').classList.remove('hidden');
+    };
+    window.closeStoryModal = function() { stopArabicAudio(); document.getElementById('storybook-modal').classList.add('hidden'); };
+
+    window.startMufrodatGame = function() {
+      const sample = [...window.APP.db.mufrodat].sort(() => 0.5 - Math.random()).slice(0, 5);
+      const questions = sample.map(item => {
+        const wrong = window.APP.db.mufrodat.filter(x => x.id !== item.id).sort(() => 0.5 - Math.random()).slice(0, 3).map(x => x.arti);
+        const opts = [item.arti, ...wrong].sort(() => 0.5 - Math.random());
+        return { tipe: 'Game Tebak Mufrodat', kategori: item.kategori, arab: item.arab, pertanyaan: `Apa arti bahasa Indonesia dari "${item.latin}"?`, opsiA: opts[0], opsiB: opts[1], opsiC: opts[2], opsiD: opts[3], jawaban: ['A', 'B', 'C', 'D'][opts.indexOf(item.arti)], poin: 20 };
+      });
+      window.APP.quiz = { active: true, mode: 'Game Mufrodat', list: questions, idx: 0, score: 0 };
+      navigate('tugas');
+    };
+    window.startStructuredQuiz = function(filterTipe = 'Semua') {
+      let pool = window.APP.db.quizzes;
+      if (filterTipe !== 'Semua') pool = pool.filter(q => q.tipe === filterTipe);
+      if (!pool.length) { showToast('Belum ada soal pada kategori ini.', 'info'); return; }
+      window.APP.quiz = { active: true, mode: filterTipe === 'Semua' ? 'Kuis Terstruktur' : filterTipe, list: pool, idx: 0, score: 0 };
+      renderView();
+    };
+
+    function renderTugasKuisGame(el) {
+      const qz = window.APP.quiz;
+      if (qz.active) {
+        if (qz.idx >= qz.list.length) {
+          const maxScore = qz.list.reduce((a, b) => a + (Number(b.poin) || 20), 0);
+          el.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-center max-w-xl mx-auto"><div class="text-6xl mb-3">🏆</div><h2 class="text-2xl font-extrabold text-emerald-950">مُمْتَازٌ! Latihan Selesai!</h2><p class="text-xs text-slate-600 mt-1">Skor otomatis tercatat ke database nilai siswa.</p><div class="my-6 p-6 rounded-3xl bg-emerald-50 border border-emerald-200"><p class="text-xs font-bold uppercase text-emerald-700">Skor Akhir Kamu</p><p class="text-5xl font-extrabold text-emerald-900 mt-1">${qz.score} <span class="text-lg text-slate-500">/ ${maxScore}</span></p></div><button onclick="window.APP.quiz.active=false; renderView()" class="px-6 py-3 rounded-xl bg-emerald-700 text-white text-xs font-bold">Kembali ke Daftar Tugas & Kuis</button></div>`;
+          return;
+        }
+        const item = qz.list[qz.idx];
+        el.innerHTML = `
+          <div class="glass-panel rounded-3xl p-6 md:p-8 max-w-2xl mx-auto">
+            <div class="flex justify-between items-center mb-4"><span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">Soal ${qz.idx + 1}/${qz.list.length} • ${item.tipe}</span><span class="text-xs font-extrabold text-amber-700">Skor: ${qz.score}</span></div>
+            ${item.arab ? `<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 mb-3 flex items-center justify-between gap-3"><button onclick="speakArabic('${item.arab.replace(/'/g, "\\'")}')" class="w-9 h-9 rounded-full bg-emerald-700 text-white shrink-0">🔊</button><p class="font-arab text-2xl font-bold text-slate-900 text-right flex-1">${item.arab}</p></div>` : ''}
+            <p class="text-base font-bold text-slate-900 mb-5">${item.pertanyaan}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${['A', 'B', 'C', 'D'].map(k => `<button onclick="submitQuizAnswer('${k}')" class="p-4 rounded-2xl border-2 border-emerald-100 hover:border-emerald-600 bg-white hover:bg-emerald-50 text-left flex items-center gap-3 transition-all"><span class="w-8 h-8 rounded-xl bg-emerald-800 text-white font-extrabold text-xs flex items-center justify-center shrink-0">${k}</span><span class="font-bold text-sm text-slate-800">${item['opsi' + k]}</span></button>`).join('')}</div>
+          </div>
+        `;
+        return;
+      }
+      const isGuru = window.APP.user.role === 'guru';
+      el.innerHTML = `
+        <div class="glass-panel rounded-3xl p-6 bg-gradient-to-r from-emerald-950 to-teal-900 text-white border border-amber-400/30">
+          <h3 class="text-xl font-extrabold">🎮 Game World & Kuis Interaktif Bahasa Arab</h3>
+          <p class="text-xs text-emerald-200 mt-1">Pilih jenis latihan di bawah ini. Hasil pengerjaan otomatis disimpan ke Rekap Hasil Belajar.</p>
+          <div class="flex flex-wrap gap-3 mt-4">
+            <button onclick="startStructuredQuiz('Semua')" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 font-extrabold text-xs shadow">🚀 Mulai Semua Kuis (${window.APP.db.quizzes.length} Soal)</button>
+            <button onclick="startMufrodatGame()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/25">🎯 Game Tebak Arti Mufrodat</button>
+            <button onclick="startStructuredQuiz('Susun Kalimat')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/25">🧩 Game Susun Kalimat Arab</button>
+          </div>
+        </div>
+        ${isGuru ? `<form onsubmit="addTugasHandler(event)" class="glass-panel rounded-3xl p-6 space-y-3"><h3 class="font-extrabold text-sm text-emerald-950">📝 Tambah Tugas Baru untuk Siswa</h3><div class="grid grid-cols-1 md:grid-cols-3 gap-3"><input name="judul" required placeholder="Judul Tugas" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs"><select name="kelas" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"><option>Semua Kelas</option><option>Kelas VII</option><option>Kelas VIII</option><option>Kelas IX</option></select><input name="tenggat" type="date" required class="px-3 py-2 rounded-xl border border-slate-200 text-xs"></div><textarea name="deskripsi" rows="2" required placeholder="Deskripsi instruksi tugas..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs"></textarea><button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">+ Terbitkan Tugas</button></form>` : ''}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          ${window.APP.db.tugas.map(t => {
+            const sub = window.APP.db.submissions.find(s => s.tugasId === t.id && s.username === window.APP.user.username);
+            return `<div class="glass-panel rounded-3xl p-6 flex flex-col justify-between"><div><div class="flex justify-between items-center mb-2"><span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-extrabold">${t.kelas}</span><span class="text-[11px] font-bold text-rose-700">Tenggat: ${t.tenggat}</span></div><h4 class="font-extrabold text-base text-slate-900">${t.judul}</h4><p class="text-xs text-slate-600 mt-2 leading-relaxed">${t.deskripsi}</p></div>${!isGuru ? (sub ? `<div class="mt-4 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs"><p class="font-bold text-emerald-900">✅ Sudah Dikumpulkan (${sub.tanggal})</p><p class="text-slate-700 mt-1">Jawaban: "${sub.jawaban}"</p></div>` : `<form onsubmit="submitTugasHandler(event, '${t.id}', '${t.judul.replace(/'/g, "\\'")}')" class="mt-4 space-y-2"><textarea name="jawaban" rows="2" required placeholder="Tulis jawabanmu di sini..." class="w-full p-2.5 rounded-xl border border-emerald-200 text-xs"></textarea><button type="submit" class="w-full py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Kirim Jawaban Tugas</button></form>`) : ''}</div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    window.submitQuizAnswer = function(chosen) {
+      const qz = window.APP.quiz; const item = qz.list[qz.idx]; const poin = Number(item.poin) || 20;
+      if (chosen === item.jawaban) { qz.score += poin; showToast('أَحْسَنْتَ! Jawaban Benar (+' + poin + ')'); } else showToast('Kurang tepat! Kunci jawaban: ' + item.jawaban, 'error');
+      qz.idx++;
+      if (qz.idx >= qz.list.length) {
+        const max = qz.list.reduce((a, b) => a + (Number(b.poin) || 20), 0);
+        window.APP.db.scores.push({ id: 'SC-' + Date.now().toString().slice(-5), tanggal: new Date().toISOString().slice(0, 10), username: window.APP.user.username, nama: window.APP.user.nama, kelas: window.APP.user.kelas, jenis: qz.mode, judul: `${qz.mode} (${qz.list.length} Soal)`, skor: qz.score, max: max });
+        persistDatabase();
+      }
+      renderView();
+    };
+    window.addTugasHandler = function(e) { e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target).entries()); fd.id = 'TG-' + Date.now().toString().slice(-4); window.APP.db.tugas.unshift(fd); persistDatabase(); showToast('Tugas baru berhasil diterbitkan!'); e.target.reset(); renderView(); };
+    window.submitTugasHandler = function(e, tugasId, judulTugas) {
+      e.preventDefault(); const jawaban = e.target.jawaban.value.trim(); const tgl = new Date().toISOString().slice(0, 10);
+      window.APP.db.submissions.push({ id: 'SB-' + Date.now().toString().slice(-5), tugasId, judulTugas, username: window.APP.user.username, nama: window.APP.user.nama, kelas: window.APP.user.kelas, jawaban, tanggal: tgl });
+      window.APP.db.scores.push({ id: 'SC-' + Date.now().toString().slice(-5), tanggal: tgl, username: window.APP.user.username, nama: window.APP.user.nama, kelas: window.APP.user.kelas, jenis: 'Tugas', judul: judulTugas, skor: 90, max: 100 });
+      persistDatabase(); showToast('Tugas terkirim dan tercatat di Rekap Hasil Belajar!'); renderView();
+    };
+
+    function renderRekap(el) {
+      const isGuru = window.APP.user.role === 'guru';
+      let rows = isGuru ? window.APP.db.scores : window.APP.db.scores.filter(s => s.username === window.APP.user.username);
+      const kelasList = ['Semua', ...new Set(rows.map(r => r.kelas))];
+      if (window.APP.filters.rekapKelas !== 'Semua') rows = rows.filter(r => r.kelas === window.APP.filters.rekapKelas);
+      el.innerHTML = `
+        <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3"><label class="text-xs font-bold text-slate-700">Filter Kelas:</label><select onchange="window.APP.filters.rekapKelas=this.value; renderView()" class="px-3.5 py-2 rounded-xl bg-white border border-emerald-200 text-xs font-bold">${kelasList.map(k => `<option value="${k}" ${window.APP.filters.rekapKelas === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+          <button onclick="exportRekapCSV()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow flex items-center gap-2"><span>📥</span> <span>Unduh Excel / CSV (.csv)</span></button>
+        </div>
+        <div class="glass-panel rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-emerald-950 text-white"><tr><th class="p-3.5">Tanggal</th><th class="p-3.5">Nama Siswa</th><th class="p-3.5">Kelas</th><th class="p-3.5">Jenis Evaluasi</th><th class="p-3.5">Judul</th><th class="p-3.5">Nilai</th></tr></thead>
+              <tbody class="divide-y divide-slate-200 bg-white/90">
+                ${rows.length === 0 ? `<tr><td colspan="6" class="p-6 text-center text-slate-500">Belum ada data nilai.</td></tr>` : rows.slice().reverse().map(r => `<tr class="hover:bg-emerald-50/70"><td class="p-3.5 text-slate-500">${r.tanggal}</td><td class="p-3.5 font-bold text-slate-900">${r.nama}</td><td class="p-3.5 font-semibold">${r.kelas}</td><td class="p-3.5"><span class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 font-bold text-[10px]">${r.jenis}</span></td><td class="p-3.5">${r.judul}</td><td class="p-3.5 font-extrabold text-emerald-800">${r.skor} / ${r.max}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.exportRekapCSV = function() {
+      const isGuru = window.APP.user.role === 'guru';
+      let rows = isGuru ? window.APP.db.scores : window.APP.db.scores.filter(s => s.username === window.APP.user.username);
+      if (window.APP.filters.rekapKelas !== 'Semua') rows = rows.filter(r => r.kelas === window.APP.filters.rekapKelas);
+      const csvLines = [['Tanggal', 'Username', 'Nama Siswa', 'Kelas', 'Jenis', 'Judul', 'Skor', 'Skor Maksimal'].join(','), ...rows.map(r => [r.tanggal, r.username, `"${r.nama}"`, r.kelas, `"${r.jenis}"`, `"${r.judul}"`, r.skor, r.max].join(','))];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Rekap_Nilai_NUS_ARABIC_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
+      showToast('File Excel (.csv) berhasil diunduh!');
+    };
+
+    function renderPengaturan(el) {
+      const s = window.APP.db.settings; const u = window.APP.user; const isGuru = u.role === 'guru';
+      if (!isGuru) {
+        el.innerHTML = `<div class="glass-panel rounded-3xl p-6 md:p-8 max-w-xl space-y-4"><h3 class="font-extrabold text-lg text-emerald-950">👤 Profil Akun Siswa</h3><div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs space-y-1"><p><strong>Nama:</strong> ${u.nama}</p><p><strong>Username:</strong> ${u.username}</p><p><strong>Kelas:</strong> ${u.kelas}</p></div>${s.allowStudentSelfPassword ? `<form onsubmit="changeStudentSelfPassword(event)" class="space-y-3"><label class="block text-xs font-bold text-slate-700">Ubah Password Mandiri (Diizinkan Guru)</label><input name="newPassword" type="password" required placeholder="Password baru..." class="w-full px-4 py-2.5 rounded-xl border border-emerald-300 text-xs"><button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">Simpan Password Baru</button></form>` : `<p class="text-xs text-slate-500 bg-slate-100 p-3.5 rounded-xl">🔒 Kebijakan perubahan password siswa dikelola oleh Guru. Hubungi Guru Bahasa Arab jika membutuhkan reset password.</p>`}</div>`;
+        return;
+      }
+      const avatarUrl = u.foto || getDefaultAvatar(u.nama, 'guru');
+      el.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form onsubmit="saveTeacherProfileHandler(event)" class="lg:col-span-6 glass-panel rounded-3xl p-6 md:p-8 space-y-4">
+            <div class="border-b border-emerald-100 pb-3"><h3 class="font-extrabold text-lg text-emerald-950">🕌 Profil Guru & Identitas Pengajar</h3><p class="text-[11px] text-slate-500">Perubahan otomatis tampil di Dashboard & seluruh aplikasi (UID: ${u.id})</p></div>
+            <div class="flex items-center gap-4 p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200">
+              <img id="preview-teacher-avatar" src="${avatarUrl}" alt="Foto Guru" class="w-16 h-16 rounded-2xl object-cover border-2 border-amber-400 shadow">
+              <div class="flex-1 space-y-1.5">
+                <label class="block text-[11px] font-extrabold text-emerald-950">Foto Profil Guru</label>
+                <input type="file" accept="image/*" onchange="handleTeacherPhotoUpload(event)" class="block w-full text-[11px] text-slate-600">
+                <input id="teacher-foto-url" name="foto" value="${u.foto || ''}" placeholder="Atau tempel URL foto profil (https://...)" oninput="document.getElementById('preview-teacher-avatar').src=this.value || '${getDefaultAvatar(u.nama, 'guru')}'" class="w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-[11px]">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">1. Nama Lengkap Guru *</label><input name="nama" value="${u.nama || ''}" required placeholder="Contoh: Ustadzah Siti Maryam" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold"></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">2. Gelar Akademik</label><input name="gelar" value="${u.gelar || ''}" placeholder="Contoh: M.Pd. / S.Pd.I." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"></div>
+            </div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">3. Jabatan / Keterangan Guru *</label><input name="jabatan" value="${u.jabatan || 'Guru Bahasa Arab MTs.'}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">4. Identitas Madrasah / Lembaga *</label><input name="madrasah" value="${s.madrasah || ''}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold"></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">5. Deskripsi Profil Singkat</label><textarea name="deskripsi" rows="2" placeholder="Tuliskan bidang keahlian atau pesan motivasi belajar..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">${u.deskripsi || ''}</textarea></div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white text-xs font-extrabold shadow">💾 Simpan Profil Guru</button>
+          </form>
+          <form onsubmit="saveSettingsHandler(event)" class="lg:col-span-6 glass-panel rounded-3xl p-6 md:p-8 space-y-4 h-fit">
+            <h3 class="font-extrabold text-lg text-emerald-950 border-b border-emerald-100 pb-3">⚙️ Pengaturan Sistem & Keamanan Akun</h3>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Tahun Ajaran Aktif</label><input name="tahunAjaran" value="${s.tahunAjaran}" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs"></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Pengumuman Dashboard</label><textarea name="pengumuman" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs">${s.pengumuman}</textarea></div>
+            <div><label class="block text-xs font-bold text-emerald-800 mb-1">🤖 Gemini API Key (Untuk AI Tutor Bahasa Arab)</label><input name="geminiApiKey" type="password" value="${s.geminiApiKey || ''}" placeholder="AIzaSy... (Opsional, dapatkan gratis di Google AI Studio)" class="w-full px-4 py-2.5 rounded-xl border border-emerald-300 text-xs"></div>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-950 cursor-pointer"><input type="checkbox" name="allowStudentSelfPassword" ${s.allowStudentSelfPassword ? 'checked' : ''}><span>Izinkan siswa mengubah password sendiri (jika tidak dicentang, hanya guru yang bisa mengatur password siswa)</span></label>
+            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2"><p class="text-xs font-extrabold text-amber-900">🔐 Ubah Password Akun Guru (${u.username})</p><input name="newPassword" type="text" placeholder="Isi password baru jika ingin mengganti (kosongkan jika tetap)" class="w-full px-3.5 py-2 rounded-xl border border-amber-300 bg-white text-xs"></div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-extrabold shadow">💾 Simpan Pengaturan Sistem & Password</button>
+          </form>
+        </div>
+      `;
+    }
+
+    window.handleTeacherPhotoUpload = function(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas'); const maxDim = 160; const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('teacher-foto-url').value = dataUrl; document.getElementById('preview-teacher-avatar').src = dataUrl;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+    window.saveTeacherProfileHandler = function(e) {
+      e.preventDefault(); const fd = Object.fromEntries(new FormData(e.target).entries());
+      const me = window.APP.db.users.find(u => u.id === window.APP.user.id);
+      if (me) { me.nama = fd.nama.trim(); me.gelar = fd.gelar.trim(); me.jabatan = fd.jabatan.trim(); me.deskripsi = fd.deskripsi.trim(); me.foto = fd.foto.trim(); window.APP.user = me; }
+      window.APP.db.settings.madrasah = fd.madrasah.trim(); persistDatabase(); refreshIdentityHeader(); showToast('Profil guru dan identitas madrasah berhasil diperbarui di seluruh aplikasi!'); renderView();
+    };
+    window.saveSettingsHandler = async function(e) {
+      e.preventDefault(); const form = e.target; const fd = Object.fromEntries(new FormData(form).entries());
+      window.APP.db.settings.tahunAjaran = fd.tahunAjaran; window.APP.db.settings.pengumuman = fd.pengumuman; window.APP.db.settings.geminiApiKey = fd.geminiApiKey; window.APP.db.settings.allowStudentSelfPassword = form.allowStudentSelfPassword.checked;
+      if (fd.newPassword && fd.newPassword.trim()) { const me = window.APP.db.users.find(u => u.id === window.APP.user.id); if (me) { me.password = await hashPasswordSHA256(fd.newPassword.trim()); window.APP.user = me; } }
+      persistDatabase(); showToast('Pengaturan sistem & keamanan berhasil disimpan!');
+    };
+    window.changeStudentSelfPassword = async function(e) {
+      e.preventDefault(); const val = e.target.newPassword.value.trim(); if (!val) return;
+      const me = window.APP.db.users.find(u => u.id === window.APP.user.id);
+      if (me) { me.password = await hashPasswordSHA256(val); window.APP.user = me; persistDatabase(); showToast('Password berhasil diperbarui!'); e.target.reset(); }
+    };
+
+    window.toggleAIChat = function() { document.getElementById('ai-chat-drawer').classList.toggle('hidden'); };
+    window.quickPromptAI = function(text) { document.getElementById('ai-input').value = text; };
+    window.sendAIMessage = async function(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-input'); const box = document.getElementById('ai-messages'); const query = input.value.trim();
+      if (!query) return;
+      box.innerHTML += `<div class="p-3 rounded-2xl bg-emerald-700 text-white ml-8 text-xs leading-relaxed">${query}</div>`;
+      input.value = ''; box.scrollTop = box.scrollHeight;
+      const loadId = 'ai-load-' + Date.now();
+      box.innerHTML += `<div id="${loadId}" class="text-xs italic text-emerald-700">Ustadz AI sedang menyusun jawaban...</div>`;
+      const apiKey = (window.APP.db.settings.geminiApiKey || '').trim();
+      let replyText = ''; let modeLabel = 'Kamus & Kaidah Lokal';
+      if (apiKey.length > 10) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const sys = 'Anda adalah "Ustadz AI", guru Bahasa Arab Madrasah Tsanawiyah (MTs) yang ramah. Jawab pertanyaan siswa/guru dengan menyertakan teks Bahasa Arab berharakat lengkap, transliterasi latin, dan penjelasan bahasa Indonesia yang ringkas dan mudah dipahami.';
+          const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: sys + '\n\nPertanyaan: ' + query }] }] }) });
+          const data = await resp.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (candidateText) { replyText = candidateText; modeLabel = 'Gemini AI Cloud'; }
+        } catch (err) { console.warn('Fallback lokal AI:', err); }
+      }
+      if (!replyText) {
+        const q = query.toLowerCase();
+        const foundMuf = window.APP.db.mufrodat.find(m => m.arti.toLowerCase().includes(q) || m.latin.toLowerCase().includes(q) || q.includes(m.arti.toLowerCase().split('/')[0].trim()));
+        if (foundMuf) replyText = `Kosakata ditemukan di Kamus MTs:\n• Arab: ${foundMuf.arab}\n• Latin: ${foundMuf.latin}\n• Arti: ${foundMuf.arti}\n• Kategori: ${foundMuf.kategori} (${foundMuf.kelas})`;
+        else if (q.includes('mubtada') || q.includes('khabar')) replyText = '📖 Kaidah Mubtada\' & Khabar:\nMubtada\' adalah subjek di awal kalimat (berharakat Dhammah), sedangkan Khabar adalah predikat yang menerangkannya.\nContoh:\n• الْفَصْلُ نَظِيْفٌ (Kelas itu bersih)\n• السَّبُّوْرَةُ نَظِيْفَةٌ (Papan tulis itu bersih)';
+        else if (q.includes('harakat') && q.includes('يقرأ')) replyText = '✨ Pemberian Harakat Lengkap:\nيَقْرَأُ التِّلْمِيْذُ الْقُرْآنَ فِي الْمَسْجِدِ\n(Yaqra-ut tilmiidzul Qur-aana fil masjidi)\nArtinya: "Siswa itu sedang membaca Al-Qur\'an di dalam masjid."';
+        else replyText = `مَرْحَبًا يَا ${window.APP.user.nama}! Saat ini saya berjalan dalam Mode Kamus & Kaidah Lokal.\n\nMasukkan Gemini API Key gratis di menu Pengaturan Sistem untuk mengaktifkan percakapan AI penuh, atau coba tanya kosakata seperti "arti perpustakaan", "gunung", atau "mubtada khabar".`;
+      }
+      document.getElementById(loadId)?.remove();
+      box.innerHTML += `<div class="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-sm text-slate-800 mr-4 text-xs whitespace-pre-line leading-relaxed"><p class="font-extrabold text-emerald-800 text-[10px] mb-1">Ustadz AI (${modeLabel})</p>${replyText}</div>`;
+      box.scrollTop = box.scrollHeight;
+    };
+
+    window.addEventListener('DOMContentLoaded', () => { initNature3D(); initStorageEngine(); });
+  </script>
+</body>
+</html>
