@@ -109,7 +109,7 @@ window.NUS_EXTRA_DATA = {
     { id: 'MK057', arab: 'صَحَفِيٌّ', latin: 'Shahafiyyun', arti: 'Wartawan / Jurnalis', kategori: 'الْمِهَنُ (Profesi)', tema: 'Media', contohArab: 'الصَّحَفِيُّ يَكْتُبُ الْأَخْبَارَ', contohIndo: 'Wartawan menulis berita.', gambar: '📰', kelas: 'Kelas VIII' },
     { id: 'MK058', arab: 'سَائِقٌ', latin: 'Saa-iqun', arti: 'Sopir', kategori: 'الْمِهَنُ (Profesi)', tema: 'Transportasi', contohArab: 'السَّائِقُ يَقُوْدُ الْحَافِلَةَ بِحَذَرٍ', contohIndo: 'Sopir mengendarai bus dengan hati-hati.', gambar: '🚗', kelas: 'Kelas VIII' },
     { id: 'MK059', arab: 'طَبَّاخٌ', latin: 'Thabbaakhun', arti: 'Koki / Juru Masak', kategori: 'الْمِهَنُ (Profesi)', tema: 'Kuliner', contohArab: 'الطَّبَّاخُ يُعِدُّ الطَّعَامَ اللَّذِيْذَ', contohIndo: 'Koki menyiapkan makanan yang lezat.', gambar: '👨‍🍳', kelas: 'Kelas VIII' },
-    { id: 'MK060', arab: 'مُبَرْمِجٌ', latin: 'Mubarmijun', arti: 'Programmer', kategori: 'الْمِهَنُ (Profesi)', tema: 'Teknologi', contohArab: 'الْمُبَرْمِجُ يَصْنَعُ التَّطْبِيْقَاتِ', contohIndo: 'Programmer membuat aplikasi.', gambar: '💻', kelas: 'Kelas VIII' }
+    { id: 'MK060', arab: 'مُبَرْمِجٌ', latin: 'Mubarmijun', arti: 'Programmer', kategori: 'الْمِهَنُ (Profesi)', tema: 'Teknologi', contohArab: 'الْمُبَرْمِجُ يَصْنَعُ التَّطْبِيْقَاتِ', contohIndo: 'Programmer membuat aplikasi.', gambar: '💻', kelas: 'Kelas VIII' },
  // =========================================================================
     // KATEGORI 7: الْأَمَاكِنُ (Tempat)
     // =========================================================================
