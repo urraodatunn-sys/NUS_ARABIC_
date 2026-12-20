@@ -738,20 +738,36 @@
     };
 
     function migrateDatabaseSafely(rawDb) {
-      const def = getDefaultDatabase();
-      const merged = { ...def, ...rawDb };
-      merged.settings = { ...def.settings, ...(rawDb.settings || {}) };
-      if (!Array.isArray(merged.mufrodatCategories) || merged.mufrodatCategories.length === 0) {
-        merged.mufrodatCategories = def.mufrodatCategories;
-      }
-      (merged.mufrodat || []).forEach(m => {
-        if (m.kategori && !merged.mufrodatCategories.includes(m.kategori)) {
-          merged.mufrodatCategories.push(m.kategori);
-        }
-      });
-      if (!Array.isArray(merged.curricula) || merged.curricula.length === 0) {
-        merged.curricula = def.curricula;
-      }
+  const def = getDefaultDatabase();
+  const merged = { ...def, ...rawDb };
+  merged.settings = { ...def.settings, ...(rawDb.settings || {}) };
+
+  // Gabungkan kategori tanpa duplikat
+  const extraCats = window.NUS_EXTRA_DATA?.mufrodatCategories || [];
+  merged.mufrodatCategories = [...new Set([
+    ...(Array.isArray(rawDb.mufrodatCategories) ? rawDb.mufrodatCategories : []),
+    ...extraCats
+  ])];
+
+  // Gabungkan Mufrodat lama + baru dari data-nus.js (otomatis jadi 170!)
+  const existingMuf = Array.isArray(rawDb.mufrodat) ? rawDb.mufrodat : [];
+  const extraMuf = window.NUS_EXTRA_DATA?.mufrodat || [];
+  const mufMap = new Map();
+  existingMuf.forEach(m => { if (m && m.id) mufMap.set(m.id, m); });
+  extraMuf.forEach(m => { if (m && m.id && !mufMap.has(m.id)) mufMap.set(m.id, m); });
+  merged.mufrodat = Array.from(mufMap.values());
+
+  merged.mufrodat.forEach(m => {
+    if (m.kategori && !merged.mufrodatCategories.includes(m.kategori)) {
+      merged.mufrodatCategories.push(m.kategori);
+    }
+  });
+
+  if (!Array.isArray(merged.curricula) || merged.curricula.length === 0) {
+    merged.curricula = def.curricula;
+  }
+  return merged;
+}
       return merged;
     }
 
@@ -769,7 +785,7 @@
           badge.className = 'px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-bold';
           pill.textContent = '● Firebase Realtime Aktif';
 
-          const rootRef = ref(firebaseDb, 'nus_arabic_center');
+          const rootRef = ref(firebaseDb, 'nus_arabic_center_v2');
           onValue(rootRef, (snapshot) => {
             const val = snapshot.val();
             if (val) {
@@ -810,7 +826,7 @@
     window.persistDatabase = function() {
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(window.APP.db));
       if (isFirebaseReady && firebaseDb) {
-        set(ref(firebaseDb, 'nus_arabic_center'), window.APP.db).catch(err => {
+        set(ref(firebaseDb, 'nus_arabic_center_v2'), window.APP.db).catch(err => {
           showToast('Gagal sinkron ke Firebase: ' + err.message, 'error');
         });
       }
