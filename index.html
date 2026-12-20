@@ -569,6 +569,7 @@
   <!-- ======================================================================= -->
   <!-- JAVASCRIPT UTAMA (FIREBASE REALTIME DB + KEAMANAN + TTS + CURRICULUM)   -->
   <!-- ======================================================================= -->
+  <script src="data-nus.js"></script>
   <script type="module">
     const firebaseConfig = {
       apiKey: "AIzaSyAa_0No7uX_KHBhvosmOcjTl1ULXMnChv4",
@@ -649,105 +650,10 @@
           { id: 'U-04', username: 'aisyah', password: 'sha256:5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5', nama: 'Aisyah Zahra Putri', role: 'siswa', kelas: 'VIII-A', nis: '202508014', status: 'Aktif', completedNodes: [] },
           { id: 'U-05', username: 'umar', password: 'sha256:5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5', nama: 'Umar Faruq Al-Ghifari', role: 'siswa', kelas: 'IX-A', nis: '202409022', status: 'Aktif', completedNodes: [] }
         ],
-        mufrodatCategories: [
-          'الأُسْرَةُ (Keluarga)', 'الْمَدْرَسَةُ (Sekolah)', 'الْبَيْتُ (Rumah)', 'الطَّعَامُ (Makanan)',
-          'الْحَيَوَانَاتُ (Hewan)', 'الْأَلْوَانُ (Warna)', 'الْمِهَنُ (Profesi)', 'الْأَمَاكِنُ (Tempat)',
-          'الْأَفْعَالُ (Kata Kerja)', 'الصِّفَاتُ (Kata Sifat)'
-        ],
-        mufrodat: [
-          { id: 'M01', arab: 'أَبٌ / أُمٌّ', latin: 'Abun / Ummun', arti: 'Ayah / Ibu', kategori: 'الأُسْرَةُ (Keluarga)', tema: 'Anggota Keluarga', contohArab: 'أَبِيْ وَأُمِّيْ يُحِبَّانِ الْقِرَاءَةَ', contohIndo: 'Ayah dan ibuku menyukai membaca.', gambar: '👨‍👩‍👧', kelas: 'Kelas VII' },
-          { id: 'M02', arab: 'أَخٌ / أُخْتٌ', latin: 'Akhun / Ukhtun', arti: 'Saudara Lk / Saudari Pr', kategori: 'الأُسْرَةُ (Keluarga)', tema: 'Anggota Keluarga', contohArab: 'لِيْ أَخٌ كَبِيْرٌ وَأُخْتٌ صَغِيْرَةٌ', contohIndo: 'Saya punya kakak laki-laki dan adik perempuan.', gambar: '🧒', kelas: 'Kelas VII' },
-          { id: 'M03', arab: 'جَدٌّ / جَدَّةٌ', latin: 'Jaddun / Jaddatun', arti: 'Kakek / Nenek', kategori: 'الأُسْرَةُ (Keluarga)', tema: 'Anggota Keluarga', contohArab: 'يَسْكُنُ جَدِّيْ فِي الْقَرْيَةِ', contohIndo: 'Kakekku tinggal di desa.', gambar: '👴', kelas: 'Kelas VII' },
-          { id: 'M04', arab: 'تِلْمِيْذٌ / تِلْمِيْذَةٌ', latin: 'Tilmiidzun / Tilmiidzatun', arti: 'Siswa / Siswi', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Perkenalan (At-Ta\'aruf)', contohArab: 'أَنَا تِلْمِيْذٌ فِي الْمَدْرَسَةِ الْمُتَوَسِّطَةِ الْإِسْلَامِيَّةِ', contohIndo: 'Saya siswa di Madrasah Tsanawiyah.', gambar: '🎓', kelas: 'Kelas VII' },
-          { id: 'M05', arab: 'مُدَرِّسٌ / مُدَرِّسَةٌ', latin: 'Mudarrisun / Mudarrisatun', arti: 'Guru (Lk) / Guru (Pr)', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Warga Madrasah', contohArab: 'الْمُدَرِّسُ يَشْرَحُ الدَّرْسَ فِي الْفَصْلِ', contohIndo: 'Guru menjelaskan pelajaran di kelas.', gambar: '🕌', kelas: 'Kelas VII' },
-          { id: 'M06', arab: 'فَصْلٌ (ج) فُصُوْلٌ', latin: 'Fashlun (j) Fushuulun', arti: 'Ruang Kelas', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Fasilitas Madrasah', contohArab: 'فَصْلُنَا نَظِيْفٌ وَمُنَظَّمٌ', contohIndo: 'Kelas kami bersih dan rapi.', gambar: '🏫', kelas: 'Kelas VII' },
-          { id: 'M07', arab: 'مَكْتَبَةٌ', latin: 'Maktabatun', arti: 'Perpustakaan', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Fasilitas Madrasah', contohArab: 'أَقْرَأُ الْكُتُبَ الْمُفِيْدَةَ فِي الْمَكْتَبَةِ', contohIndo: 'Saya membaca buku-buku bermanfaat di perpustakaan.', gambar: '📚', kelas: 'Kelas VII' },
-          { id: 'M08', arab: 'سَبُّوْرَةٌ', latin: 'Sabbuuratun', arti: 'Papan Tulis', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Peralatan Kelas', contohArab: 'السَّبُّوْرَةُ أَمَامَ التَّلَامِيْذِ', contohIndo: 'Papan tulis berada di depan para siswa.', gambar: '📋', kelas: 'Kelas VII' },
-          { id: 'M09', arab: 'حَقِيْبَةٌ', latin: 'Haqiibatun', arti: 'Tas Sekolah', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Peralatan Sekolah', contohArab: 'فِي الْحَقِيْبَةِ كِتَابٌ وَقَامُوْسٌ', contohIndo: 'Di dalam tas ada buku dan kamus.', gambar: '🎒', kelas: 'Kelas VII' },
-          { id: 'M10', arab: 'قَامُوْسٌ', latin: 'Qaamuusun', arti: 'Kamus', kategori: 'الْمَدْرَسَةُ (Sekolah)', tema: 'Peralatan Sekolah', contohArab: 'أَبْحَثُ عَنِ الْمُفْرَدَاتِ فِي الْقَامُوْسِ', contohIndo: 'Saya mencari kosakata di dalam kamus.', gambar: '📖', kelas: 'Kelas VII' },
-          { id: 'M11', arab: 'بَيْتٌ (ج) بُيُوْتٌ', latin: 'Baytun (j) Buyuutun', arti: 'Rumah', kategori: 'الْبَيْتُ (Rumah)', tema: 'Lingkungan Rumah', contohArab: 'بَيْتِيْ قَرِيْبٌ مِنَ الْمَسْجِدِ', contohIndo: 'Rumahku dekat dari masjid.', gambar: '🏡', kelas: 'Kelas VII' },
-          { id: 'M12', arab: 'غُرْفَةُ الْجُلُوْسِ', latin: 'Ghurfatul Juluusi', arti: 'Ruang Tamu / Keluarga', kategori: 'الْبَيْتُ (Rumah)', tema: 'Ruangan Rumah', contohArab: 'نَجْلِسُ مَعَ الْأُسْرَةِ فِي غُرْفَةِ الْجُلُوْسِ', contohIndo: 'Kami duduk bersama keluarga di ruang tamu.', gambar: '🛋️', kelas: 'Kelas VII' },
-          { id: 'M13', arab: 'مَطْبَخٌ', latin: 'Mathbakhun', arti: 'Dapur', kategori: 'الْبَيْتُ (Rumah)', tema: 'Ruangan Rumah', contohArab: 'أُمِّيْ تَطْبُخُ الطَّعَامَ فِي الْمَطْبَخِ', contohIndo: 'Ibuku memasak makanan di dapur.', gambar: '🍳', kelas: 'Kelas VII' },
-          { id: 'M14', arab: 'حَدِيْقَةٌ', latin: 'Hadiiqatun', arti: 'Taman / Kebun', kategori: 'الْبَيْتُ (Rumah)', tema: 'Halaman Rumah', contohArab: 'فِي الْحَدِيْقَةِ أَزْهَارٌ جَمِيْلَةٌ', contohIndo: 'Di dalam taman terdapat bunga-bunga indah.', gambar: '🌺', kelas: 'Kelas VII' },
-          { id: 'M15', arab: 'خُبْزٌ', latin: 'Khubzun', arti: 'Roti', kategori: 'الطَّعَامُ (Makanan)', tema: 'Makanan & Sarapan', contohArab: 'أَتَنَاوَلُ الْخُبْزَ وَالْحَلِيْبَ صَبَاحًا', contohIndo: 'Saya makan roti dan minum susu pada pagi hari.', gambar: '🍞', kelas: 'Kelas VIII' },
-          { id: 'M16', arab: 'أَرُزٌّ', latin: 'Aruzzun', arti: 'Nasi / Beras', kategori: 'الطَّعَامُ (Makanan)', tema: 'Makanan Pokok', contohArab: 'الْأَرُزُّ طَعَامٌ رَئِيْسِيٌّ فِي إِنْدُوْنِيْسِيَا', contohIndo: 'Nasi adalah makanan pokok di Indonesia.', gambar: '🍚', kelas: 'Kelas VIII' },
-          { id: 'M17', arab: 'فَاكِهَةٌ (ج) فَوَاكِهُ', latin: 'Faakihatun (j) Fawaakihu', arti: 'Buah-buahan', kategori: 'الطَّعَامُ (Makanan)', tema: 'Makanan Sehat', contohArab: 'أُحِبُّ الْفَوَاكِهَ الطَّازَجَةَ', contohIndo: 'Saya menyukai buah-buahan segar.', gambar: '🍎', kelas: 'Kelas VIII' },
-          { id: 'M18', arab: 'أَسَدٌ', latin: 'Asadun', arti: 'Singa', kategori: 'الْحَيَوَانَاتُ (Hewan)', tema: 'Hewan Liar', contohArab: 'الْأَسَدُ حَيَوَانٌ قَوِيٌّ فِي الْغَابَةِ', contohIndo: 'Singa adalah hewan yang kuat di hutan.', gambar: '🦁', kelas: 'Kelas VIII' },
-          { id: 'M19', arab: 'طَائِرٌ (ج) طُيُوْرٌ', latin: 'Thaa-irun (j) Thuyuurun', arti: 'Burung', kategori: 'الْحَيَوَانَاتُ (Hewan)', tema: 'Hewan di Alam', contohArab: 'تُغَرِّدُ الطُّيُوْرُ فَوْقَ الْأَشْجَارِ', contohIndo: 'Burung-burung berkicau di atas pepohonan.', gambar: '🕊️', kelas: 'Kelas VIII' },
-          { id: 'M20', arab: 'سَمَكٌ (ج) أَسْمَاكٌ', latin: 'Samakun (j) Asmaakun', arti: 'Ikan', kategori: 'الْحَيَوَانَاتُ (Hewan)', tema: 'Hewan Air', contohArab: 'يَعِيْشُ السَّمَكُ فِي النَّهْرِ وَالْبَحْرِ', contohIndo: 'Ikan hidup di sungai dan laut.', gambar: '🐟', kelas: 'Kelas VIII' },
-          { id: 'M21', arab: 'أَخْضَرُ / خَضْرَاءُ', latin: 'Akhdharu / Khadhraa-u', arti: 'Hijau', kategori: 'الْأَلْوَانُ (Warna)', tema: 'Warna-warna Alam', contohArab: 'لَوْنُ الْأَشْجَارِ أَخْضَرُ جَمِيْلٌ', contohIndo: 'Warna pepohonan hijau yang indah.', gambar: '🌿', kelas: 'Kelas VII' },
-          { id: 'M22', arab: 'أَزْرَقُ / زَرْقَاءُ', latin: 'Azraqu / Zarqaa-u', arti: 'Biru', kategori: 'الْأَلْوَانُ (Warna)', tema: 'Warna-warna Alam', contohArab: 'السَّمَاءُ الصَّافِيَةُ لَوْنُهَا أَزْرَقُ', contohIndo: 'Langit cerah warnanya biru.', gambar: '🌊', kelas: 'Kelas VII' },
-          { id: 'M23', arab: 'أَبْيَضُ / بَيْضَاءُ', latin: 'Abyadhu / Baydhaa-u', arti: 'Putih', kategori: 'الْأَلْوَانُ (Warna)', tema: 'Warna Seragam', contohArab: 'الْقَمِيْصُ الْمَدْرَسِيُّ لَوْنُهُ أَبْيَضُ', contohIndo: 'Kemeja sekolah warnanya putih.', gambar: '🤍', kelas: 'Kelas VII' },
-          { id: 'M24', arab: 'طَبِيْبٌ / طَبِيْبَةٌ', latin: 'Thabiibun / Thabiibatun', arti: 'Dokter', kategori: 'الْمِهَنُ (Profesi)', tema: 'Cita-cita & Profesi', contohArab: 'الطَّبِيْبُ يُعَالِجُ الْمَرْضَى فِي الْمُسْتَشْفَى', contohIndo: 'Dokter mengobati pasien di rumah sakit.', gambar: '🩺', kelas: 'Kelas VIII' },
-          { id: 'M25', arab: 'مُهَنْدِسٌ', latin: 'Muhandisun', arti: 'Insinyur / Arsitek', kategori: 'الْمِهَنُ (Profesi)', tema: 'Cita-cita & Profesi', contohArab: 'الْمُهَنْدِسُ يَبْنِي الْمَبَانِيَ وَالْجُسُوْرَ', contohIndo: 'Insinyur membangun gedung dan jembatan.', gambar: '👷', kelas: 'Kelas VIII' },
-          { id: 'M26', arab: 'فَلَّاحٌ', latin: 'Fallaahun', arti: 'Petani', kategori: 'الْمِهَنُ (Profesi)', tema: 'Cita-cita & Profesi', contohArab: 'الْفَلَّاحُ يَزْرَعُ الْأَرُزَّ فِي الْحَقْلِ', contohIndo: 'Petani menanam padi di sawah.', gambar: '🌾', kelas: 'Kelas VIII' },
-          { id: 'M27', arab: 'مَسْجِدٌ (ج) مَسَاجِدُ', latin: 'Masjidun (j) Masaajidu', arti: 'Masjid', kategori: 'الْأَمَاكِنُ (Tempat)', tema: 'Tempat Ibadah', contohArab: 'نُصَلِّي الْجَمَاعَةَ فِي الْمَسْجِدِ', contohIndo: 'Kami shalat berjamaah di masjid.', gambar: '🕌', kelas: 'Kelas VII' },
-          { id: 'M28', arab: 'جَبَلٌ (ج) جِبَالٌ', latin: 'Jabalun (j) Jibaalun', arti: 'Gunung', kategori: 'الْأَمَاكِنُ (Tempat)', tema: 'Keindahan Alam', contohArab: 'الْجِبَالُ مُرْتَفِعَةٌ وَمُغَطَّاةٌ بِالْغَابَاتِ', contohIndo: 'Gunung-gunung tinggi dan tertutup hutan.', gambar: '⛰️', kelas: 'Kelas IX' },
-          { id: 'M29', arab: 'نَهْرٌ (ج) أَنْهَارٌ', latin: 'Nahrun (j) Anhaarun', arti: 'Sungai', kategori: 'الْأَمَاكِنُ (Tempat)', tema: 'Keindahan Alam', contohArab: 'مَاءُ النَّهْرِ صَافٍ وَعَذْبٌ', contohIndo: 'Air sungai jernih dan tawar.', gambar: '🏞️', kelas: 'Kelas IX' },
-          { id: 'M30', arab: 'يَقْرَأُ / قَرَأَ', latin: 'Yaqra-u / Qara-a', arti: 'Membaca', kategori: 'الْأَفْعَالُ (Kata Kerja)', tema: 'Aktivitas Belajar', contohArab: 'يَقْرَأُ التِّلْمِيْذُ الْقُرْآنَ الْكَرِيْمَ', contohIndo: 'Siswa itu membaca Al-Qur\'an Al-Karim.', gambar: '📖', kelas: 'Kelas VIII' },
-          { id: 'M31', arab: 'يَكْتُبُ / كَتَبَ', latin: 'Yaktubu / Kataba', arti: 'Menulis', kategori: 'الْأَفْعَالُ (Kata Kerja)', tema: 'Aktivitas Belajar', contohArab: 'يَكْتُبُ الطَّالِبُ الدَّرْسَ فِي الدَّفْتَرِ', contohIndo: 'Pelajar menulis pelajaran di buku tulis.', gambar: '✍️', kelas: 'Kelas VIII' },
-          { id: 'M32', arab: 'يَذْهَبُ / ذَهَبَ', latin: 'Yadzhabu / Dzahaba', arti: 'Pergi', kategori: 'الْأَفْعَالُ (Kata Kerja)', tema: 'Aktivitas Harian', contohArab: 'أَذْهَبُ إِلَى الْمَدْرَسَةِ صَبَاحًا', contohIndo: 'Saya pergi ke madrasah pada pagi hari.', gambar: '🚶', kelas: 'Kelas VIII' },
-          { id: 'M33', arab: 'نَظِيْفٌ / نَظِيْفَةٌ', latin: 'Nazhiifun / Nazhiifatun', arti: 'Bersih', kategori: 'الصِّفَاتُ (Kata Sifat)', tema: 'Kebersihan Lingkungan', contohArab: 'النَّظَافَةُ مِنَ الْإِيْمَانِ', contohIndo: 'Kebersihan adalah sebagian dari iman.', gambar: '✨', kelas: 'Kelas VII' },
-          { id: 'M34', arab: 'جَمِيْلٌ / جَمِيْلَةٌ', latin: 'Jamiilun / Jamiilatun', arti: 'Indah / Bagus', kategori: 'الصِّفَاتُ (Kata Sifat)', tema: 'Keindahan Alam', contohArab: 'الطَّبِيْعَةُ فِي بِلَادِنَا جَمِيْلَةٌ جِدًّا', contohIndo: 'Alam di negeri kita sangat indah.', gambar: '🌟', kelas: 'Kelas IX' },
-          { id: 'M35', arab: 'مُجْتَهِدٌ / مُجْتَهِدَةٌ', latin: 'Mujtahidun / Mujtahidatun', arti: 'Rajin / Bersungguh-sungguh', kategori: 'الصِّفَاتُ (Kata Sifat)', tema: 'Karakter Siswa', contohArab: 'التِّلْمِيْذُ الْمُجْتَهِدُ يَنْجَحُ فِي الِامْتِحَانِ', contohIndo: 'Siswa yang rajin akan berhasil dalam ujian.', gambar: '🏆', kelas: 'Kelas IX' }
-        ],
-        nahwuShorof: [
-          {
-            id: 'NS-01', jenis: 'Nahwu', kelas: 'Kelas VII',
-            judul: '1. Pembagian Kalimat (أَقْسَامُ الْكَلِمَةِ : اِسْمٌ - فِعْلٌ - حَرْفٌ)',
-            ringkasan: 'Mengenal tiga jenis kata dasar dalam bahasa Arab beserta ciri-cirinya.',
-            arab: 'اَلْكَلِمَةُ ثَلَاثَةُ أَقْسَامٍ:\n١. اِسْمٌ (Kata Benda/Sifat): كِتَابٌ، مَدْرَسَةٌ، جَبَلٌ، أَحْمَدُ\n٢. فِعْلٌ (Kata Kerja): كَتَبَ (telah menulis)، يَكْتُبُ (sedang menulis)، اُكْتُبْ (tulislah!)\n٣. حَرْفٌ (Kata Bantu/Depan): فِيْ (di dalam)، إِلَى (ke)، عَلَى (di atas)، مِنْ (dari)',
-            indo: 'Dalam ilmu Nahwu, setiap kata disebut Al-Kalimah dan terbagi menjadi 3:\n1. ISIM (اِسْمٌ): Kata benda, nama orang, tempat, atau sifat yang tidak terikat waktu. Cirinya bisa bertanwin atau diawali الـ.\n2. FI\'IL (فِعْلٌ): Kata kerja yang terikat waktu (Madhi = lampau, Mudhari\' = sekarang/akan datang, Amr = perintah).\n3. HARF (حَرْفٌ): Kata tugas yang maknanya jelas setelah bersambung dengan kata lain.'
-          },
-          {
-            id: 'NS-02', jenis: 'Nahwu', kelas: 'Kelas VII',
-            judul: '2. Mubtada\' dan Khabar (الْمُبْتَدَأُ وَالْخَبَرُ)',
-            ringkasan: 'Kaidah menyusun kalimat nominal (Jumlah Ismiyyah) yang berkesesuaian jenisnya.',
-            arab: 'الْجُمْلَةُ الِاسْمِيَّةُ = مُبْتَدَأٌ (مَرْفُوْعٌ) + خَبَرٌ (مَرْفُوْعٌ)\n• الْفَصْلُ نَظِيْفٌ (Kelas itu bersih - Mudzakkar)\n• السَّبُّوْرَةُ نَظِيْفَةٌ (Papan tulis itu bersih - Mu\'annats)\n• الْجَبَلُ مُرْتَفِعٌ (Gunung itu tinggi)',
-            indo: 'Mubtada\' adalah subjek di awal kalimat (umumnya diawali الـ dan berharakat Dhammah). Khabar adalah predikat yang menerangkan Mubtada\' dan juga berharakat Dhammah.\nCatatan Penting: Jika Mubtada\' berbentuk Mu\'annats (berakhiran ة seperti السَّبُّوْرَةُ), maka Khabar wajib diberi Ta\' Marbuthah (نَظِيْفَةٌ).'
-          },
-          {
-            id: 'NS-03', jenis: 'Shorof', kelas: 'Kelas VIII',
-            judul: '3. Tashrif Istilahi Dasar (التَّصْرِيْفُ الِاصْطِلَاحِيُّ)',
-            ringkasan: 'Perubahan satu akar kata menjadi berbagai bentuk makna dalam ilmu Shorof.',
-            arab: 'فَعَلَ - يَفْعُلُ - فَعْلًا - فَاعِلٌ - مَفْعُوْلٌ - اُفْعُلْ - لَا تَفْعُلْ\nContoh pada akar kata ك - ت - ب (Menulis):\nكَتَبَ (telah menulis) ➔ يَكْتُبُ (sedang menulis) ➔ كِتَابَةً (tulisan) ➔ كَاتِبٌ (penulis) ➔ مَكْتُوْبٌ (yang ditulis) ➔ اُكْتُبْ! (tulislah!)',
-            indo: 'Tashrif Istilahi adalah mengubah bentuk asal kata (Fi\'il Madhi) ke bentuk-bentuk lain untuk menghasilkan makna baru:\n• Fi\'il Madhi (كَتَبَ): Kata kerja lampau\n• Fi\'il Mudhari\' (يَكْتُبُ): Kata kerja sedang/akan datang\n• Mashdar (كِتَابَةً): Kata benda abstrak\n• Isim Fa\'il (كَاتِبٌ): Pelaku pekerjaan\n• Isim Maf\'ul (مَكْتُوْبٌ): Objek yang dikenai pekerjaan\n• Fi\'il Amr (اُكْتُبْ): Kata kerja perintah'
-          }
-        ],
-        maharah: [
-          {
-            id: 'MAH-01', skill: 'Istima',
-            judul: 'Perkenalan Siswa Baru di Madrasah (التَّعَارُفُ)',
-            instruksi: 'Tekan tombol Play Audio, atur kecepatan bacaan jika perlu, dan simak harakat akhir setiap kata.',
-            arab: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ.\nاِسْمِيْ مُحَمَّدُ رِزْقِيْ، أَنَا تِلْمِيْذٌ فِي الصَّفِّ السَّابِعِ مِنَ الْمَدْرَسَةِ الْمُتَوَسِّطَةِ الْإِسْلَامِيَّةِ.\nأَسْكُنُ فِي قَرْيَةٍ جَمِيْلَةٍ قَرِيْبَةٍ مِنَ الْجَبَلِ وَالنَّهْرِ.',
-            indo: 'Assalamu\'alaikum warahmatullahi wabarakatuh. Namaku Muhammad Rizki, saya siswa kelas tujuh di Madrasah Tsanawiyah. Saya tinggal di desa yang indah dekat gunung dan sungai.',
-            gambar: ''
-          },
-          {
-            id: 'MAH-02', skill: 'Kalam',
-            judul: 'Percakapan Bertanya Kabar & Asal (الْحِوَارُ)',
-            instruksi: 'Putar dialog secara utuh atau klik tombol suara di tiap baris tokoh untuk menirukan intonasinya.',
-            arab: 'أَحْمَدُ : السَّلَامُ عَلَيْكُمْ يَا أَخِيْ! مَا اسْمُكَ؟\nعُمَرُ : وَعَلَيْكُمُ السَّلَامُ، اِسْمِيْ عُمَرُ. وَأَنْتَ؟\nأَحْمَدُ : اِسْمِيْ أَحْمَدُ، مِنْ أَيْنَ أَنْتَ يَا عُمَرُ؟\nعُمَرُ : أَنَا مِنْ إِنْدُوْنِيْسِيَا، تَشَرَّفْتُ بِمَعْرِفَتِكَ.',
-            indo: 'Ahmad: Assalamu\'alaikum saudaraku! Siapa namamu?\nUmar: Wa\'alaikumussalam, namaku Umar. Dan kamu?\nAhmad: Namaku Ahmad, dari mana asalmu wahai Umar?\nUmar: Saya dari Indonesia, senang berkenalan denganmu.',
-            gambar: ''
-          },
-          {
-            id: 'MAH-03', skill: 'Qiraah',
-            judul: 'Keindahan Alam & Kelestarian Lingkungan (جَمَالُ الطَّبِيْعَةِ)',
-            instruksi: 'Bacalah teks Arab berharakat berikut sambil mendengarkan audio per paragraf.',
-            arab: 'خَلَقَ اللهُ الطَّبِيْعَةَ جَمِيْلَةً. فِي بِلَادِنَا جِبَالٌ خَضْرَاءُ وَأَنْهَارٌ صَافِيَةٌ.\nيَجِبُ عَلَيْنَا أَنْ نُحَافِظَ عَلَى نَظَافَةِ الْبِيْئَةِ وَنَزْرَعَ الْأَشْجَارَ حَوْلَ الْمَدْرَسَةِ.',
-            indo: 'Allah menciptakan alam semesta ini indah. Di negeri kita terdapat gunung-gunung hijau dan sungai-sungai jernih.\nKita wajib menjaga kebersihan lingkungan dan menanam pepohonan di sekitar madrasah.',
-            gambar: ''
-          },
-          {
-            id: 'MAH-04', skill: 'Kitabah',
-            judul: 'Latihan Menyusun Kalimat Kegiatan Harian (يَوْمِيَّاتِيْ)',
-            instruksi: 'Pelajari pola kalimat contoh berikut, dengarkan pelafalannya, lalu tulis latihanmu di papan ketik Arab.',
-            arab: 'أَسْتَيْقِظُ مِنَ النَّوْمِ صَبَاحًا، ثُمَّ أَتَوَضَّأُ وَأُصَلِّي الصُّبْحَ، ثُمَّ أَذْهَبُ إِلَى الْمَدْرَسَةِ بِسُرُوْرٍ.',
-            indo: 'Saya bangun tidur pada pagi hari, kemudian berwudhu dan shalat Subuh, lalu pergi ke madrasah dengan gembira.',
-            gambar: ''
-          }
-        ],
+        mufrodatCategories: window.NUS_EXTRA_DATA?.mufrodatCategories || [],
+        mufrodat: window.NUS_EXTRA_DATA?.mufrodat || [],
+       nahwuShorof: window.NUS_EXTRA_DATA?.nahwuShorof || [],
+        maharah: window.NUS_EXTRA_DATA?.maharah || [],
         curricula: [
           {
             id: 'CUR-01',
@@ -791,26 +697,7 @@
             ]
           }
         ],
-        books: [
-          {
-            id: 'BK-01', judul: 'Story Book: Sahabat Alam & Hutan Madrasah', penulis: 'Tim NUS Arabic Center', kategori: 'Story Book', kelas: 'Semua Kelas', emoji: '🌳', warna: 'from-emerald-700 to-teal-900',
-            deskripsi: 'Kisah bergambar dwibahasa Arab-Indonesia tentang reboisasi dan menjaga kebersihan sungai.',
-            arab: 'ذَهَبَ أَحْمَدُ وَعَائِشَةُ مَعَ أَصْدِقَائِهِمَا إِلَى حَدِيْقَةِ الْمَدْرَسَةِ. قَامُوْا بِزِرَاعَةِ الْأَشْجَارِ الْخَضْرَاءِ لِتَكُوْنَ الْبِيْئَةُ جَمِيْلَةً وَنَظِيْفَةً.',
-            indo: 'Ahmad dan Aisyah pergi bersama teman-teman mereka ke taman madrasah. Mereka menanam pepohonan hijau agar lingkungan menjadi indah dan bersih.', link: ''
-          },
-          {
-            id: 'BK-02', judul: 'Buku Saku Percakapan Harian MTs (Al-Hiwar)', penulis: 'Ustadz Ahmad Fauzi, S.Pd.I', kategori: 'Buku Online', kelas: 'Kelas VII', emoji: '🕌', warna: 'from-teal-700 to-cyan-900',
-            deskripsi: 'Kumpulan dialog praktis di kelas, perpustakaan, kantin, dan masjid madrasah.',
-            arab: 'أَيْنَ تَذْهَبُ يَا صَدِيْقِيْ؟ أَذْهَبُ إِلَى الْمَكْتَبَةِ لِأَقْرَأَ الْكُتُبَ الْمُفِيْدَةَ وَالْقَامُوْسَ الْعَرَبِيَّ.',
-            indo: 'Ke mana kamu pergi wahai temanku? Saya pergi ke perpustakaan untuk membaca buku-buku bermanfaat dan kamus bahasa Arab.', link: ''
-          },
-          {
-            id: 'BK-03', judul: 'Qishah Islamiyah: Hikmah Menuntut Ilmu', penulis: 'Ustadzah Siti Maryam, M.Pd', kategori: 'Story Book', kelas: 'Kelas VIII & IX', emoji: '📜', warna: 'from-amber-600 to-orange-800',
-            deskripsi: 'Cerita pendek inspiratif berharakat lengkap untuk melatih kemampuan membaca (Qira\'ah).',
-            arab: 'طَلَبُ الْعِلْمِ فَرِيْضَةٌ عَلَى كُلِّ مُسْلِمٍ. مَنْ جَدَّ وَجَدَ، وَمَنْ زَرَعَ حَصَدَ.',
-            indo: 'Menuntut ilmu adalah kewajiban bagi setiap muslim. Barang siapa bersungguh-sungguh pasti berhasil, dan barang siapa menanam pasti menuai.', link: ''
-          }
-        ],
+        books: window.NUS_EXTRA_DATA?.books || [],
         quizzes: [
           { id: 'QZ-01', tipe: 'Pilihan Ganda', kategori: 'Mufrodat', kelas: 'Kelas VII', arab: 'مَا مَعْنَى كَلِمَةِ "مَكْتَبَةٌ"؟', pertanyaan: 'Apa arti dari kosakata "Maktabatun"?', opsiA: 'Perpustakaan', opsiB: 'Kantin Sekolah', opsiC: 'Lapangan Olahraga', opsiD: 'Laboratorium', jawaban: 'A', poin: 20 },
           { id: 'QZ-02', tipe: 'Pilihan Ganda', kategori: 'Nahwu', kelas: 'Kelas VII', arab: 'السَّبُّوْرَةُ ....... (أَكْمِلْ بِالْخَبَرِ الْمُنَاسِبِ)', pertanyaan: 'Pilihlah Khabar yang tepat untuk Mubtada\' "As-Sabbuuratu":', opsiA: 'نَظِيْفٌ', opsiB: 'نَظِيْفَةٌ', opsiC: 'جَدِيْدٌ', opsiD: 'كَبِيْرٌ', jawaban: 'B', poin: 20 },
@@ -2180,6 +2067,6 @@
 
     window.addEventListener('DOMContentLoaded', () => { initNature3D(); initStorageEngine(); });
   </script>
-  <script src="data-nus.js"></script>
+  
 </body>.
 </html>
